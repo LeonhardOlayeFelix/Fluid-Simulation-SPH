@@ -4,7 +4,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <vector>
 
-struct BoundaryArrays {
+struct BoundaryData {
 	std::vector<glm::vec2> Positions{};
 
 	inline void clear() { Positions.clear(); }
@@ -13,7 +13,7 @@ struct BoundaryArrays {
 	inline void resize(size_t n) { Positions.resize(n); }
 	inline void reserve(size_t n) { Positions.reserve(n); }
 };
-struct FluidArrays {
+struct FluidData {
 
 	std::vector<glm::vec2> Positions{};
 	std::vector<glm::vec2> PredictedPositions{};

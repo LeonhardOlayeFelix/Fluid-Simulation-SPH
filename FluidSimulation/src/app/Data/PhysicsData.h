@@ -6,8 +6,8 @@
 
 struct PhysicsData
 {
-	FluidArrays FluidData;
-	BoundaryArrays BoundaryData;
+	FluidData FluidData;
+	BoundaryData BoundaryData;
 
 	FluidParameters FluidParameters;
 	BoundaryParameters BoundaryParameters;

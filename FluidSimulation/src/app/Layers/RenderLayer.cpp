@@ -88,8 +88,8 @@ void RenderLayer::OnRender()
 
     ReadSceneData();
 
-    FluidArrays& fluidData = m_SceneData->PhysicsData->FluidData;
-    BoundaryArrays& boundaryData = m_SceneData->PhysicsData->BoundaryData;
+    FluidData& fluidData = m_SceneData->PhysicsData->FluidData;
+    BoundaryData& boundaryData = m_SceneData->PhysicsData->BoundaryData;
 
     if (!fluidData.empty())
     {
@@ -155,7 +155,7 @@ void RenderLayer::DrawBoundingBox(BoundingBox box)
 
 }
 
-void RenderLayer::DrawForceArrows(const FluidArrays& particles)
+void RenderLayer::DrawForceArrows(const FluidData& particles)
 {
     m_ArrowShader.SetUniform1f("u_ArrowLengthMax", m_SceneData->ArrowLengthMax);
     m_ArrowShader.SetUniform1f("u_ArrowWidth", m_SceneData->ArrowWidth);
@@ -165,7 +165,7 @@ void RenderLayer::DrawForceArrows(const FluidArrays& particles)
     RenderCommand::DrawElementsInstanced(m_ArrowVao, m_ArrowShader, particles.size());
 }
 
-void RenderLayer::DrawFluidParticles(const FluidArrays& particles)
+void RenderLayer::DrawFluidParticles(const FluidData& particles)
 {
     ShaderProgram& shader = selectFluidParticleShader();
 
@@ -174,7 +174,7 @@ void RenderLayer::DrawFluidParticles(const FluidArrays& particles)
     RenderCommand::DrawElementsInstanced(m_CircleVao, shader, particles.size());
 }
 
-void RenderLayer::DrawBoundaryParticles(const BoundaryArrays& boundaryParticles)
+void RenderLayer::DrawBoundaryParticles(const BoundaryData& boundaryParticles)
 {
     m_BoundaryParticleShader.SetUniform1f("u_BallRadius", PhysicsSolver::BoundaryParticleRadius);
 
@@ -204,7 +204,7 @@ void RenderLayer::ReadSceneData()
 
 }
 
-void RenderLayer::UpdateFluidParticleInstanceBuffers(const FluidArrays& fluidData)
+void RenderLayer::UpdateFluidParticleInstanceBuffers(const FluidData& fluidData)
 {
     size_t size = fluidData.size();
     m_FluidTranslationsInstanceVbo.UpdateData(fluidData.Positions.data(), size * 2 * sizeof(float));
@@ -213,7 +213,7 @@ void RenderLayer::UpdateFluidParticleInstanceBuffers(const FluidArrays& fluidDat
     m_FluidColorFieldInstanceVbo.UpdateData(fluidData.ColorFieldGradients.data(), size * 2 * sizeof(float));
 }
 
-void RenderLayer::UpdateBoundaryParticleInstanceBuffers(const BoundaryArrays& boundaryData)
+void RenderLayer::UpdateBoundaryParticleInstanceBuffers(const BoundaryData& boundaryData)
 {
     size_t size = boundaryData.size();
     m_BoundaryTranslationsInstanceVbo.UpdateData(boundaryData.Positions.data(), size * 2 * sizeof(float));
@@ -237,7 +237,7 @@ ShaderProgram& RenderLayer::selectFluidParticleShader()
 void RenderLayer::setFluidParticleShaderUniforms(ShaderProgram& shader)
 {
     const FluidParameters& fluid = m_SceneData->PhysicsData->FluidParameters;
-    const FluidArrays& fluidData = m_SceneData->PhysicsData->FluidData;
+    const FluidData& fluidData = m_SceneData->PhysicsData->FluidData;
     const float ballRadius = m_SceneData->MatchBallSizeToSpacing ? fluid.ParticleSpacing / 2 : PhysicsSolver::FluidParticleRadius;
     size_t specimenIndex = std::min((size_t)m_SceneData->SpecimenIndex, fluidData.size() - 1);
 
@@ -280,7 +280,7 @@ float RenderLayer::getAspectRatio()
     return viewport.width() / viewport.height();
 }
 
-float RenderLayer::getMaxForceLength(const FluidArrays& fluidData)
+float RenderLayer::getMaxForceLength(const FluidData& fluidData)
 {
     float max = 0;
 

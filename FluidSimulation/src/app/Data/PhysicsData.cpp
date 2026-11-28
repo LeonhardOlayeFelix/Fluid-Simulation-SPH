@@ -3,7 +3,7 @@
 
 void PhysicsData::OrganiseFluidParticlesIntoGrid(int count, float spacing)
 {
-    FluidArrays fluidData;
+    struct FluidData fluidData;
     fluidData.resize(count);
 
     int sideLength = (int)std::ceil(std::sqrt((float)count));

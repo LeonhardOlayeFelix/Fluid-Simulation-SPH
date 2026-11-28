@@ -219,7 +219,7 @@ void EditorLayer::DrawInspector()
 {
     ImGui::Begin("Particle Inspector");
 
-    FluidArrays& fluidData = m_SceneData->PhysicsData->FluidData;
+    FluidData& fluidData = m_SceneData->PhysicsData->FluidData;
     if (fluidData.empty()) {
         ImGui::TextDisabled("No particles");
         ImGui::End();

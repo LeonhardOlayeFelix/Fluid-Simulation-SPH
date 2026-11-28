@@ -34,7 +34,7 @@ void PhysicsSolver::Update(double timeStep)
 
 void PhysicsSolver::UpdatePredictedProperties(double timeStep)
 {
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
 
 	float dt = (float)timeStep;
 
@@ -59,8 +59,8 @@ void PhysicsSolver::UpdateSpatialHashGrids()
 
 void PhysicsSolver::UpdateParticleDensities()
 {
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
-	BoundaryArrays& boundaryData = m_PhysicsState->BoundaryData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
+	BoundaryData& boundaryData = m_PhysicsState->BoundaryData;
 	FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
 	float h = fluid.SmoothingRadius;
@@ -108,7 +108,7 @@ void PhysicsSolver::UpdateParticleDensities()
 void PhysicsSolver::UpdateParticlePressures()
 {
 	const FluidParameters& fluid = m_PhysicsState->FluidParameters;
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
 
 	float stiffness = fluid.Stiffness;
 	float restDensity = fluid.RestDensity;
@@ -128,8 +128,8 @@ void PhysicsSolver::UpdateParticlePressures()
 
 void PhysicsSolver::UpdateParticlePressureForceDensities()
 {
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
-	BoundaryArrays& boundaryData = m_PhysicsState->BoundaryData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
+	BoundaryData& boundaryData = m_PhysicsState->BoundaryData;
 	FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
@@ -178,7 +178,7 @@ void PhysicsSolver::UpdateParticlePressureForceDensities()
 
 void PhysicsSolver::UpdateParticleViscosityForceDensities()
 {
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
 	FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
 	float h = fluid.SmoothingRadius;
@@ -218,7 +218,7 @@ void PhysicsSolver::UpdateParticleSurfaceTensionForceDensities()
 {
 
 
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
 	const FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
 	float h = fluid.SmoothingRadius;
@@ -274,7 +274,7 @@ void PhysicsSolver::UpdateParticleSurfaceTensionForceDensities()
 void PhysicsSolver::UpdateActualProperties(double timeStep)
 {
 	float dt = (float)timeStep;
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
 
 	for (int i = 0; i < fluidData.size(); i++) {
 
@@ -289,7 +289,7 @@ void PhysicsSolver::UpdateActualProperties(double timeStep)
 
 void PhysicsSolver::DetectBoundaryCollision(size_t i)
 {
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
 	const BoundingBox& bounds = m_PhysicsState->BoundaryParameters.ParticleDomain;
 
 	if (fluidData.Positions[i].y - FluidParticleRadius <= bounds.ymin())
@@ -325,7 +325,7 @@ glm::vec2 PhysicsSolver::getResultantPredictionForce()
 void PhysicsSolver::updateBoundaryParticleSpatialHashGrid()
 {
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
-	BoundaryArrays& boundaryData = m_PhysicsState->BoundaryData;
+	BoundaryData& boundaryData = m_PhysicsState->BoundaryData;
 
 	m_BoundaryCellEntries.resize(boundaryData.size());
 	m_BoundaryCellStarts.assign(boundaryData.size(), UINT32_MAX);
@@ -357,7 +357,7 @@ void PhysicsSolver::updateBoundaryParticleSpatialHashGrid()
 void PhysicsSolver::updateFluidParticleSpatialHashGrid()
 {
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
 
 	m_FluidCellEntries.resize(fluidData.size());
 	m_FluidCellStarts.assign(fluidData.size(), UINT32_MAX);
@@ -388,7 +388,7 @@ void PhysicsSolver::updateFluidParticleSpatialHashGrid()
 
 void PhysicsSolver::updateFluidNeighborLists()
 {
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
 	if (fluidData.empty()) return;
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
 
@@ -452,8 +452,8 @@ void PhysicsSolver::updateFluidNeighborLists()
 
 void PhysicsSolver::updateBoundaryNeighborLists()
 {
-	FluidArrays& fluidData = m_PhysicsState->FluidData;
-	BoundaryArrays& boundaryData = m_PhysicsState->BoundaryData;
+	FluidData& fluidData = m_PhysicsState->FluidData;
+	BoundaryData& boundaryData = m_PhysicsState->BoundaryData;
 
 	if (fluidData.empty()) return;
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
