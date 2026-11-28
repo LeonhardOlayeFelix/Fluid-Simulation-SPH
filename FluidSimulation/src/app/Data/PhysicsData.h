@@ -12,7 +12,7 @@ struct PhysicsData
 	FluidParameters FluidParameters;
 	BoundaryParameters BoundaryParameters;
 
-    void OrganiseFluidParticlesIntoGrid(int count, float spacing);
+    void OrganiseFluidParticles(int count, float spacing);
 	void OrganiseBoundaryParticles();
 
 };

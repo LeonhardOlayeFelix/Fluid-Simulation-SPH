@@ -155,23 +155,23 @@ void RenderLayer::DrawBoundingBox(BoundingBox box)
 
 }
 
-void RenderLayer::DrawForceArrows(const FluidData& particles)
+void RenderLayer::DrawForceArrows(const FluidData& fluidData)
 {
     m_ArrowShader.SetUniform1f("u_ArrowLengthMax", m_SceneData->ArrowLengthMax);
     m_ArrowShader.SetUniform1f("u_ArrowWidth", m_SceneData->ArrowWidth);
-    m_ArrowShader.SetUniform1f("u_MaxForceSize", getMaxForceLength(particles));
+    m_ArrowShader.SetUniform1f("u_MaxForceSize", getMaxForceLength(fluidData));
     m_ArrowShader.SetUniform1i("u_NegateDirection", m_SceneData->FlipForceArrow);
     
-    RenderCommand::DrawElementsInstanced(m_ArrowVao, m_ArrowShader, particles.size());
+    RenderCommand::DrawElementsInstanced(m_ArrowVao, m_ArrowShader, fluidData.size());
 }
 
-void RenderLayer::DrawFluidParticles(const FluidData& particles)
+void RenderLayer::DrawFluidParticles(const FluidData& fluidData)
 {
     ShaderProgram& shader = selectFluidParticleShader();
 
     setFluidParticleShaderUniforms(shader);
 
-    RenderCommand::DrawElementsInstanced(m_CircleVao, shader, particles.size());
+    RenderCommand::DrawElementsInstanced(m_CircleVao, shader, fluidData.size());
 }
 
 void RenderLayer::DrawBoundaryParticles(const BoundaryData& boundaryParticles)
@@ -236,15 +236,15 @@ ShaderProgram& RenderLayer::selectFluidParticleShader()
 
 void RenderLayer::setFluidParticleShaderUniforms(ShaderProgram& shader)
 {
-    const FluidParameters& fluid = m_SceneData->PhysicsData->FluidParameters;
+    const FluidParameters& fluidParameters = m_SceneData->PhysicsData->FluidParameters;
     const FluidData& fluidData = m_SceneData->PhysicsData->FluidData;
-    const float ballRadius = m_SceneData->MatchBallSizeToSpacing ? fluid.ParticleSpacing / 2 : PhysicsSolver::FluidParticleRadius;
+    const float ballRadius = m_SceneData->MatchBallSizeToSpacing ? fluidParameters.ParticleSpacing / 2 : PhysicsSolver::FluidParticleRadius;
     size_t specimenIndex = std::min((size_t)m_SceneData->SpecimenIndex, fluidData.size() - 1);
 
     if (m_SceneData->FluidParticleShader == FluidParticleShaderTypes::PlainShader)
     {
         shader.SetUniform3f("u_ParticleColor", m_SceneData->PlainParticleColor);
-        shader.SetUniform1f("u_BallRadius", (m_SceneData->MatchBallSizeToSpacing ? fluid.ParticleSpacing / 2 : PhysicsSolver::FluidParticleRadius));
+        shader.SetUniform1f("u_BallRadius", (m_SceneData->MatchBallSizeToSpacing ? fluidParameters.ParticleSpacing / 2 : PhysicsSolver::FluidParticleRadius));
     }
     if (m_SceneData->FluidParticleShader == FluidParticleShaderTypes::SpecimenShader)
     {
@@ -256,8 +256,8 @@ void RenderLayer::setFluidParticleShaderUniforms(ShaderProgram& shader)
         shader.SetUniform3f("u_NeighborColor", m_SceneData->SpecimenNeighborColor);
         shader.SetUniform2f("u_SpecimenPosition", fluidData.Positions[specimenIndex]);
 
-        shader.SetUniform1f("u_SmoothingRadiusSquared", fluid.SmoothingRadius * fluid.SmoothingRadius);
-        shader.SetUniform1f("u_SpecimenBallRadius", fluid.ParticleSpacing / 2);
+        shader.SetUniform1f("u_SmoothingRadiusSquared", fluidParameters.SmoothingRadius * fluidParameters.SmoothingRadius);
+        shader.SetUniform1f("u_SpecimenBallRadius", fluidParameters.ParticleSpacing / 2);
     }
     if (m_SceneData->FluidParticleShader == FluidParticleShaderTypes::VelocityShader)
     {
@@ -267,7 +267,7 @@ void RenderLayer::setFluidParticleShaderUniforms(ShaderProgram& shader)
     {
         shader.SetUniform3f("u_ParticleColor", m_SceneData->PlainParticleColor);
         shader.SetUniform3f("u_SurfaceParticleColor", m_SceneData->SurfaceParticleColor);
-        shader.SetUniform1f("u_SurfaceTensionThreshold", fluid.SurfaceTensionThreshold);
+        shader.SetUniform1f("u_SurfaceTensionThreshold", fluidParameters.SurfaceTensionThreshold);
     }
 
     shader.SetUniform1f("u_BallRadius", ballRadius);
@@ -315,7 +315,7 @@ void RenderLayer::OnGuiViewportSizeChanged()
     m_MatricesUbo.SetData(glm::value_ptr(newProjectionMatrix), sizeof(glm::mat4), 0);
 
     if (!state.FluidParameters.SimulationRunning && m_SceneData->InGridFormation)
-        m_SceneData->PhysicsData->OrganiseFluidParticlesIntoGrid(state.FluidParameters.FluidParticleCount, d);
+        m_SceneData->PhysicsData->OrganiseFluidParticles(state.FluidParameters.FluidParticleCount, d);
 
     m_SceneData->PhysicsData->OrganiseBoundaryParticles();
 

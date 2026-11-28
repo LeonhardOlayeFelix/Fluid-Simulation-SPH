@@ -61,13 +61,13 @@ void PhysicsSolver::UpdateParticleDensities()
 {
 	FluidData& fluidData = m_PhysicsState->FluidData;
 	BoundaryData& boundaryData = m_PhysicsState->BoundaryData;
-	FluidParameters& fluid = m_PhysicsState->FluidParameters;
+	FluidParameters& fluidParameters = m_PhysicsState->FluidParameters;
 
-	float h = fluid.SmoothingRadius;
+	float h = fluidParameters.SmoothingRadius;
 	float h2 = h * h;
 	float h8 = h2 * h2 * h2 * h2;
 	float coeff = 4.0f / (PI * h8);
-	float particleMass = fluid.ParticleMass;
+	float particleMass = fluidParameters.ParticleMass;
 
 	for (int i = 0; i < fluidData.size(); i++) {
 
@@ -87,7 +87,7 @@ void PhysicsSolver::UpdateParticleDensities()
 
 		float boundaryTerm = 0;
 
-		if (fluid.InfluencedByBoundaryParticles) 
+		if (fluidParameters.InfluencedByBoundaryParticles) 
 		{
 			ForEachBoundaryNeighbour(i, [&](int j) {
 
@@ -100,29 +100,29 @@ void PhysicsSolver::UpdateParticleDensities()
 
 		boundaryTerm *= particleMass;
 
-		fluidData.Densities[i] = fluidTerm + fluid.Gamma1 * boundaryTerm;
+		fluidData.Densities[i] = fluidTerm + fluidParameters.Gamma1 * boundaryTerm;
 
 	}
 }
 
 void PhysicsSolver::UpdateParticlePressures()
 {
-	const FluidParameters& fluid = m_PhysicsState->FluidParameters;
+	const FluidParameters& fluidParameters = m_PhysicsState->FluidParameters;
 	FluidData& fluidData = m_PhysicsState->FluidData;
 
-	float stiffness = fluid.Stiffness;
-	float restDensity = fluid.RestDensity;
+	float stiffness = fluidParameters.Stiffness;
+	float restDensity = fluidParameters.RestDensity;
 
 	for (int i = 0; i < fluidData.size(); i++) {
 
-		if (!fluid.InfluencedByPressure) 
+		if (!fluidParameters.InfluencedByPressure) 
 		{
 			fluidData.Pressures[i] = 0;
 			continue;
 		}
 
 		float pressure = stiffness * (fluidData.Densities[i] - restDensity);
-		fluidData.Pressures[i] = fluid.ClampPressure ? std::max(0.0f, pressure) : pressure;
+		fluidData.Pressures[i] = fluidParameters.ClampPressure ? std::max(0.0f, pressure) : pressure;
 	}
 }
 
@@ -130,7 +130,7 @@ void PhysicsSolver::UpdateParticlePressureForceDensities()
 {
 	FluidData& fluidData = m_PhysicsState->FluidData;
 	BoundaryData& boundaryData = m_PhysicsState->BoundaryData;
-	FluidParameters& fluid = m_PhysicsState->FluidParameters;
+	FluidParameters& fluidParameters = m_PhysicsState->FluidParameters;
 
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
 	float h2 = h * h;
@@ -157,7 +157,7 @@ void PhysicsSolver::UpdateParticlePressureForceDensities()
 
 		glm::vec2 boundaryTerm{};
 
-		if (fluid.InfluencedByBoundaryParticles)
+		if (fluidParameters.InfluencedByBoundaryParticles)
 		{
 
 			ForEachBoundaryNeighbour(i, [&](int j) {
@@ -172,24 +172,24 @@ void PhysicsSolver::UpdateParticlePressureForceDensities()
 
 		boundaryTerm *= fluidData.Pressures[i] * 2 * particleMass / (fluidData.Densities[i] * fluidData.Densities[i]);
 
-		fluidData.PressureForceDensities[i] = fluidData.Densities[i] * (-fluidTerm - fluid.Gamma2 * boundaryTerm);
+		fluidData.PressureForceDensities[i] = fluidData.Densities[i] * (-fluidTerm - fluidParameters.Gamma2 * boundaryTerm);
 	}
 }
 
 void PhysicsSolver::UpdateParticleViscosityForceDensities()
 {
 	FluidData& fluidData = m_PhysicsState->FluidData;
-	FluidParameters& fluid = m_PhysicsState->FluidParameters;
+	FluidParameters& fluidParameters = m_PhysicsState->FluidParameters;
 
-	float h = fluid.SmoothingRadius;
+	float h = fluidParameters.SmoothingRadius;
 	float h2 = h * h;
 	float h5 = h2 * h2 * h;
 	float coeff = 40 / (PI * h5);
-	float particleMass = fluid.ParticleMass;
+	float particleMass = fluidParameters.ParticleMass;
 
 	for (int i = 0; i < fluidData.size(); i++) {
 
-		if (!fluid.InfluencedByViscousForce) 
+		if (!fluidParameters.InfluencedByViscousForce) 
 		{
 			fluidData.ViscousForceDensities[i] = glm::vec2(0);
 			continue;
@@ -208,7 +208,7 @@ void PhysicsSolver::UpdateParticleViscosityForceDensities()
 
 			});
 
-		fluidData.ViscousForceDensities[i] = fluid.Viscosity * particleMass * summation;
+		fluidData.ViscousForceDensities[i] = fluidParameters.Viscosity * particleMass * summation;
 
 	}
 
@@ -219,9 +219,9 @@ void PhysicsSolver::UpdateParticleSurfaceTensionForceDensities()
 
 
 	FluidData& fluidData = m_PhysicsState->FluidData;
-	const FluidParameters& fluid = m_PhysicsState->FluidParameters;
+	const FluidParameters& fluidParameters = m_PhysicsState->FluidParameters;
 
-	float h = fluid.SmoothingRadius;
+	float h = fluidParameters.SmoothingRadius;
 	float h2 = h * h;
 	float h8 = h2 * h2 * h2 * h2;
 	float gradientCoeff = -24.0f / (PI * h8);
@@ -231,7 +231,7 @@ void PhysicsSolver::UpdateParticleSurfaceTensionForceDensities()
 
 	for (int i = 0; i < fluidData.size(); i++) {
 
-		if (!fluid.InfluencedBySurfaceTension) {
+		if (!fluidParameters.InfluencedBySurfaceTension) {
 			fluidData.SurfaceTensionForceDensities[i] = glm::vec2(0);
 			fluidData.ColorFieldGradients[i] = glm::vec2(0);
 			continue;
@@ -250,17 +250,17 @@ void PhysicsSolver::UpdateParticleSurfaceTensionForceDensities()
 
 			});
 
-		glm::vec2 colorFieldGradient = fluid.ParticleMass * gradientSummation;
-		float colorFieldLaplacian = fluid.ParticleMass * laplacianSummation;
+		glm::vec2 colorFieldGradient = fluidParameters.ParticleMass * gradientSummation;
+		float colorFieldLaplacian = fluidParameters.ParticleMass * laplacianSummation;
 
 		glm::vec2 n = colorFieldGradient;
 
-		float l = fluid.SurfaceTensionThreshold;
+		float l = fluidParameters.SurfaceTensionThreshold;
 
 		if (glm::dot(n, n) > l * l) 
 		{
 			float kappa = -(colorFieldLaplacian) / glm::length(n);
-			fluidData.SurfaceTensionForceDensities[i] = fluid.TensionCoefficient * kappa * n;
+			fluidData.SurfaceTensionForceDensities[i] = fluidParameters.TensionCoefficient * kappa * n;
 			fluidData.ColorFieldGradients[i] = n;
 		}
 		else 
@@ -317,9 +317,9 @@ void PhysicsSolver::DetectBoundaryCollision(size_t i)
 
 glm::vec2 PhysicsSolver::getResultantPredictionForce()
 {
-	const FluidParameters& fluid = m_PhysicsState->FluidParameters;
+	const FluidParameters& fluidParameters = m_PhysicsState->FluidParameters;
 
-	return fluid.InfluencedByGravity ? glm::vec2(0, Gravity) : glm::vec2(0);
+	return fluidParameters.InfluencedByGravity ? glm::vec2(0, Gravity) : glm::vec2(0);
 }
 
 void PhysicsSolver::updateBoundaryParticleSpatialHashGrid()
@@ -542,10 +542,10 @@ GammaTemplate PhysicsSolver::generateGammaCorrectionTemplate()
 
 	GammaTemplate templ;
 
-	const FluidParameters& fluid = m_PhysicsState->FluidParameters;
-	float d = fluid.ParticleSpacing;
+	const FluidParameters& fluidParameters = m_PhysicsState->FluidParameters;
+	float d = fluidParameters.ParticleSpacing;
 
-	int K = std::ceil(fluid.SmoothingRadius / fluid.ParticleSpacing) + 1;
+	int K = std::ceil(fluidParameters.SmoothingRadius / fluidParameters.ParticleSpacing) + 1;
 
 	templ.BoundaryPositions.push_back({ 0, 0 });
 
@@ -570,14 +570,14 @@ GammaTemplate PhysicsSolver::generateGammaCorrectionTemplate()
 
 void PhysicsSolver::updateGamma1(const GammaTemplate& templ)
 {
-	FluidParameters& fluid = m_PhysicsState->FluidParameters;
+	FluidParameters& fluidParameters = m_PhysicsState->FluidParameters;
 
-	float d = fluid.ParticleSpacing;
-	float h = fluid.SmoothingRadius;
+	float d = fluidParameters.ParticleSpacing;
+	float h = fluidParameters.SmoothingRadius;
 	float h2 = h * h;
 	float h8 = h2 * h2 * h2 * h2;
 	float coeff = 4.0f / (PI * h8);
-	float particleMass = fluid.ParticleMass;
+	float particleMass = fluidParameters.ParticleMass;
 
 	float c1 = 1 / (d * d);
 
@@ -601,14 +601,14 @@ void PhysicsSolver::updateGamma1(const GammaTemplate& templ)
 		c3 += poly6Kernel(r2, h2, coeff);
 	}
 
-	fluid.Gamma1 = (c1 - c2) / c3;
+	fluidParameters.Gamma1 = (c1 - c2) / c3;
 }
 
 void PhysicsSolver::updateGamma2(const GammaTemplate& templ)
 {
-	FluidParameters& fluid = m_PhysicsState->FluidParameters;
+	FluidParameters& fluidParameters = m_PhysicsState->FluidParameters;
 
-	float h = fluid.SmoothingRadius;
+	float h = fluidParameters.SmoothingRadius;
 	float h2 = h * h;
 	float h5 = h2 * h2 * h;
 	float h8 = h2 * h2 * h2 * h2;
@@ -639,7 +639,7 @@ void PhysicsSolver::updateGamma2(const GammaTemplate& templ)
 	float numerator = glm::dot(c1, c2);
 	float denominator = glm::dot(c2, c2);
 
-	fluid.Gamma2 = -numerator / denominator;
+	fluidParameters.Gamma2 = -numerator / denominator;
 
 }
 

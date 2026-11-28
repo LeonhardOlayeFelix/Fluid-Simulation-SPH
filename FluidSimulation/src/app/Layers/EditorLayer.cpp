@@ -65,19 +65,19 @@ void EditorLayer::DrawSimulationControlsControlPanel()
     ImGui::PushItemWidth(100);
 
     PhysicsData& state = *m_SceneData->PhysicsData;
-    FluidParameters& fluid = state.FluidParameters;
+    FluidParameters& fluidParameters = state.FluidParameters;
 
 
 
     //scene setup: initial particle layout
     if (ImGui::CollapsingHeader("Setup", ImGuiTreeNodeFlags_DefaultOpen))
     {
-        bool a = ImGui::DragInt("Count", &fluid.FluidParticleCount, 1.0, 1, 10000);
+        bool a = ImGui::DragInt("Count", &fluidParameters.FluidParticleCount, 1.0, 1, 10000);
 
-        if (ImGui::Button("Set") || (a && !fluid.SimulationRunning))
+        if (ImGui::Button("Set") || (a && !fluidParameters.SimulationRunning))
         {
             m_SceneData->InGridFormation = true;
-            state.OrganiseFluidParticlesIntoGrid(fluid.FluidParticleCount, fluid.ParticleSpacing);
+            state.OrganiseFluidParticles(fluidParameters.FluidParticleCount, fluidParameters.ParticleSpacing);
         }
     }
 
@@ -85,52 +85,52 @@ void EditorLayer::DrawSimulationControlsControlPanel()
     if (ImGui::CollapsingHeader("Fluid (SPH)", ImGuiTreeNodeFlags_DefaultOpen))
     {
         ImGui::SeparatorText("Influences");
-        ImGui::Checkbox("Influenced by Gravity", &fluid.InfluencedByGravity);
-        ImGui::Checkbox("Influenced by Pressure", &fluid.InfluencedByPressure);
-        ImGui::Checkbox("Influenced by Surface Tension", &fluid.InfluencedBySurfaceTension);
-        ImGui::Checkbox("Influenced by Boundary Particles", &fluid.InfluencedByBoundaryParticles);
-        ImGui::Checkbox("Influenced by Viscous Force", &fluid.InfluencedByViscousForce);
+        ImGui::Checkbox("Influenced by Gravity", &fluidParameters.InfluencedByGravity);
+        ImGui::Checkbox("Influenced by Pressure", &fluidParameters.InfluencedByPressure);
+        ImGui::Checkbox("Influenced by Surface Tension", &fluidParameters.InfluencedBySurfaceTension);
+        ImGui::Checkbox("Influenced by Boundary Particles", &fluidParameters.InfluencedByBoundaryParticles);
+        ImGui::Checkbox("Influenced by Viscous Force", &fluidParameters.InfluencedByViscousForce);
 
 
         ImGui::SeparatorText("Coefficients");
-        ImGui::DragFloat("Stiffness (k)", &fluid.Stiffness, 1000, 1000, 10000000);
-        ImGui::DragFloat("Viscosity (v)", &fluid.Viscosity, 1000, 0, 10000000);
-        ImGui::DragFloat("Tension (o)", &fluid.TensionCoefficient, 1, 0, 10000000);
+        ImGui::DragFloat("Stiffness (k)", &fluidParameters.Stiffness, 1000, 1000, 10000000);
+        ImGui::DragFloat("Viscosity (v)", &fluidParameters.Viscosity, 1000, 0, 10000000);
+        ImGui::DragFloat("Tension (o)", &fluidParameters.TensionCoefficient, 1, 0, 10000000);
 
         ImGui::SeparatorText("Other ");
-        bool changedRestDensity = ImGui::DragFloat("Rest Density (p0)", &fluid.RestDensity, 1, 1.0, 100.0);
-        bool changedSpacing = ImGui::DragFloat("Particle Spacing (d)", &fluid.ParticleSpacing, 0.1f, 5.0f, 30.0f);
-        ImGui::DragFloat("Surface Tension Threshold (l)", &fluid.SurfaceTensionThreshold, 0.0001, 0.0001, 0.1);
-        ImGui::Checkbox("Clamp Pressure (>0)", &fluid.ClampPressure);
+        bool changedRestDensity = ImGui::DragFloat("Rest Density (p0)", &fluidParameters.RestDensity, 1, 1.0, 100.0);
+        bool changedSpacing = ImGui::DragFloat("Particle Spacing (d)", &fluidParameters.ParticleSpacing, 0.1f, 5.0f, 30.0f);
+        ImGui::DragFloat("Surface Tension Threshold (l)", &fluidParameters.SurfaceTensionThreshold, 0.0001, 0.0001, 0.1);
+        ImGui::Checkbox("Clamp Pressure (>0)", &fluidParameters.ClampPressure);
 
         if (changedSpacing || changedRestDensity)
         {
-            fluid.ParticleMass = fluid.RestDensity * fluid.ParticleSpacing * fluid.ParticleSpacing;
-            fluid.SmoothingRadius = 2.50f * fluid.ParticleSpacing;
-            fluid.SurfaceTensionThreshold = 0.75 / fluid.SmoothingRadius;
+            fluidParameters.ParticleMass = fluidParameters.RestDensity * fluidParameters.ParticleSpacing * fluidParameters.ParticleSpacing;
+            fluidParameters.SmoothingRadius = 2.50f * fluidParameters.ParticleSpacing;
+            fluidParameters.SurfaceTensionThreshold = 0.75 / fluidParameters.SmoothingRadius;
 
             state.OrganiseBoundaryParticles();
 
-            if (!fluid.SimulationRunning)
-                state.OrganiseFluidParticlesIntoGrid(fluid.FluidParticleCount, fluid.ParticleSpacing);
+            if (!fluidParameters.SimulationRunning)
+                state.OrganiseFluidParticles(fluidParameters.FluidParticleCount, fluidParameters.ParticleSpacing);
         }
 
         ImGui::SeparatorText("Derived");
         ImGui::BeginDisabled();
-        ImGui::DragFloat("Particle Mass (m)", &fluid.ParticleMass);
-        ImGui::DragFloat("Smoothing Radius (h)", &fluid.SmoothingRadius, 1, 0, 0, "%.1f");
-        ImGui::DragFloat("Gamma Correction 1 (γ1)", &fluid.Gamma1);
-        ImGui::DragFloat("Gamma Correction 2 (γ2)", &fluid.Gamma2);
+        ImGui::DragFloat("Particle Mass (m)", &fluidParameters.ParticleMass);
+        ImGui::DragFloat("Smoothing Radius (h)", &fluidParameters.SmoothingRadius, 1, 0, 0, "%.1f");
+        ImGui::DragFloat("Gamma Correction 1 (γ1)", &fluidParameters.Gamma1);
+        ImGui::DragFloat("Gamma Correction 2 (γ2)", &fluidParameters.Gamma2);
         ImGui::EndDisabled();
     }
 
     //simulation
     if (ImGui::CollapsingHeader("State", ImGuiTreeNodeFlags_DefaultOpen))
     {
-        if (ImGui::Button(fluid.SimulationRunning ? "Pause Simulation" : "Begin Simulation")) 
+        if (ImGui::Button(fluidParameters.SimulationRunning ? "Pause Simulation" : "Begin Simulation")) 
         {
             m_SceneData->InGridFormation = false;
-            fluid.SimulationRunning = !fluid.SimulationRunning;
+            fluidParameters.SimulationRunning = !fluidParameters.SimulationRunning;
         }
     }
 

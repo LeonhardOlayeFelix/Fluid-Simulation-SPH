@@ -1,7 +1,7 @@
 #include "PhysicsData.h"
 #include <random>
 
-void PhysicsData::OrganiseFluidParticlesIntoGrid(int count, float spacing)
+void PhysicsData::OrganiseFluidParticles(int count, float spacing)
 {
     struct FluidData fluidData;
     fluidData.resize(count);
