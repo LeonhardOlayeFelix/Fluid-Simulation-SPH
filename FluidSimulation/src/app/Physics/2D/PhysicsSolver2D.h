@@ -6,9 +6,9 @@
 #include <functional>
 #include <utility>
 
-#include "../Data/ParticleData2D.h"
-#include "../Data/ParameterData2D.h"
-#include "../Data/PhysicsData2D.h"
+#include "../../Data/2D/ParticleData2D.h"
+#include "../../Data/2D/ParameterData2D.h"
+#include "../../Data/2D/PhysicsData2D.h"
 
 struct GammaTemplate {
 	std::vector<glm::vec2> FluidPositions;

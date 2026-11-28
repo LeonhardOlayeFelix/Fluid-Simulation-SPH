@@ -7,9 +7,9 @@
 
 #include "Window.h"
 #include "Layers/EditorLayer.h"
-#include "Layers/RenderLayer2D.h"
-#include "Layers/PhysicsLayer2D.h"
-#include "Data/SceneData2D.h"
+#include "Layers/2D/RenderLayer2D.h"
+#include "Layers/2D/PhysicsLayer2D.h"
+#include "Data/2D/SceneData2D.h"
 
 struct ApplicationSpec {
 	std::string Title;

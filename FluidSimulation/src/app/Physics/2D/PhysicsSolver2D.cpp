@@ -3,7 +3,7 @@
 #include <utility>
 
 #include "PhysicsSolver2D.h"
-#include "../Data/ParticleData2D.h"
+#include "../../Data/2D/ParticleData2D.h"
 
 PhysicsSolver2D::PhysicsSolver2D(std::shared_ptr<PhysicsData2D> physicsState) : m_PhysicsState(physicsState)
 {

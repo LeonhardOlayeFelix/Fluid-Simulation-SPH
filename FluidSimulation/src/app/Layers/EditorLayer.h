@@ -5,8 +5,8 @@
 #include <memory>
 
 #include "../../core/Layer.h"
-#include "../Data/SceneData2D.h"
-#include "RenderLayer2D.h"
+#include "../Data/2D/SceneData2D.h"
+#include "2D/RenderLayer2D.h"
 
 class EditorLayer : public Layer
 {

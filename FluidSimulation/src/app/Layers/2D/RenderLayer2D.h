@@ -7,9 +7,9 @@
 
 #include <memory>
 
-#include "../../core/Layer.h"
-#include "../../core/abstraction/Includes.h"
-#include "../Data/SceneData2D.h"
+#include "../../../core/Layer.h"
+#include "../../../core/abstraction/Includes.h"
+#include "../../Data/2D/SceneData2D.h"
 
 
 class RenderLayer2D : public Layer

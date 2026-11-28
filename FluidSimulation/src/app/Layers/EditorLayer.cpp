@@ -1,6 +1,6 @@
 #include "EditorLayer.h"
 #include "../Application.h"
-#include "../Physics/PhysicsSolver2D.h"
+#include "../Physics/2D/PhysicsSolver2D.h"
 #include "../../vendor/imgui/imgui.h"
 #include "../../vendor/imgui/imgui_impl_glfw.h"
 #include "../../vendor/imgui/imgui_impl_opengl3.h"
