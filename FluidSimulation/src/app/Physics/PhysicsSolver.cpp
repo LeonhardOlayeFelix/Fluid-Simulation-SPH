@@ -3,7 +3,7 @@
 #include <utility>
 
 #include "PhysicsSolver.h"
-#include "../Data/FluidParticle.h"
+#include "../Data/ParticleData.h"
 PhysicsSolver::PhysicsSolver(std::shared_ptr<PhysicsData> physicsState) : m_PhysicsState(physicsState)
 {
 }

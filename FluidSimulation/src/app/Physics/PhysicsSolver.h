@@ -6,7 +6,7 @@
 #include <functional>
 #include <utility>
 
-#include "../Data/FluidParticle.h"
+#include "../Data/ParticleData.h"
 #include "../Data/ParameterData.h"
 #include "../Data/PhysicsData.h"
 

@@ -14,6 +14,7 @@ struct BoundaryArrays {
 	inline void reserve(size_t n) { Positions.reserve(n); }
 };
 struct FluidArrays {
+
 	std::vector<glm::vec2> Positions{};
 	std::vector<glm::vec2> PredictedPositions{};
 	std::vector<glm::vec2> Velocities{};

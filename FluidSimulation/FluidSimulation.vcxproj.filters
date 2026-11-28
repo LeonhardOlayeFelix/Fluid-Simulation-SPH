@@ -206,7 +206,7 @@
     <ClInclude Include="src\app\Physics\PhysicsSolver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\Data\FluidParticle.h">
+    <ClInclude Include="src\app\Data\ParticleData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\Data\ParameterData.h">

@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <glm/glm.hpp>
-#include "FluidParticle.h"
+#include "ParticleData.h"
 #include "ParameterData.h"
 
 struct PhysicsData
