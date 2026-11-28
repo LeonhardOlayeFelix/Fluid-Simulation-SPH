@@ -10,7 +10,7 @@ PhysicsSolver::PhysicsSolver(std::shared_ptr<PhysicsData> physicsState) : m_Phys
 
 void PhysicsSolver::Update(double timeStep)
 {
-	if (!m_PhysicsState->FluidParameters.SimulationRunning || m_PhysicsState->FluidParticles.size() == 0) return;
+	if (!m_PhysicsState->FluidParameters.SimulationRunning || m_PhysicsState->FluidData.size() == 0) return;
 
 	UpdatePredictedProperties(timeStep);
 
@@ -34,14 +34,13 @@ void PhysicsSolver::Update(double timeStep)
 
 void PhysicsSolver::UpdatePredictedProperties(double timeStep)
 {
-	std::vector<FluidParticle>& particles = m_PhysicsState->FluidParticles;
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
 
 	float dt = (float)timeStep;
 
-	for (FluidParticle& particle : particles)
-	{
-		particle.PredictedVelocity = particle.Velocity + dt * getResultantPredictionForce();
-		particle.PredictedPosition = particle.Position + dt * particle.PredictedVelocity;
+	for (int i = 0; i < fluidData.size(); i++) {
+		fluidData.PredictedVelocities[i] = fluidData.Velocities[i] + dt * getResultantPredictionForce();
+		fluidData.PredictedPositions[i] = fluidData.Positions[i] + dt * fluidData.PredictedVelocities[i];
 	}
 }
 
@@ -60,7 +59,8 @@ void PhysicsSolver::UpdateSpatialHashGrids()
 
 void PhysicsSolver::UpdateParticleDensities()
 {
-	std::vector<FluidParticle>& particles = m_PhysicsState->FluidParticles;
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	BoundaryArrays& boundaryData = m_PhysicsState->BoundaryData;
 	FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
 	float h = fluid.SmoothingRadius;
@@ -69,14 +69,14 @@ void PhysicsSolver::UpdateParticleDensities()
 	float coeff = 4.0f / (PI * h8);
 	float particleMass = fluid.ParticleMass;
 
-	for (int i = 0; i < particles.size(); i++) {
+	for (int i = 0; i < fluidData.size(); i++) {
 
-		FluidParticle& pi = particles[i];
 		float fluidTerm = 0;
 
-		ForEachFluidNeighbour(i, [&](const FluidParticle& pj) {
+		ForEachFluidNeighbour(i, [&](int j) {
 
-				glm::vec3 d = pi.PredictedPosition - pj.PredictedPosition;
+				glm::vec2 d = fluidData.PredictedPositions[i] - fluidData.PredictedPositions[j];
+
 				float r2 = glm::dot(d, d);
 
 				fluidTerm += poly6Kernel(r2, h2, coeff);
@@ -89,9 +89,9 @@ void PhysicsSolver::UpdateParticleDensities()
 
 		if (fluid.InfluencedByBoundaryParticles) 
 		{
-			ForEachBoundaryNeighbour(i, [&](const BoundaryParticle& pj) {
+			ForEachBoundaryNeighbour(i, [&](int j) {
 
-				glm::vec3 d = pi.PredictedPosition - pj.Position;
+				glm::vec2 d = fluidData.PredictedPositions[i] - boundaryData.Positions[j];
 				float r2 = glm::dot(d, d);
 
 				boundaryTerm += poly6Kernel(r2, h2, coeff);
@@ -100,7 +100,7 @@ void PhysicsSolver::UpdateParticleDensities()
 
 		boundaryTerm *= particleMass;
 
-		pi.Density = fluidTerm + fluid.Gamma1 * boundaryTerm;
+		fluidData.Densities[i] = fluidTerm + fluid.Gamma1 * boundaryTerm;
 
 	}
 }
@@ -108,28 +108,28 @@ void PhysicsSolver::UpdateParticleDensities()
 void PhysicsSolver::UpdateParticlePressures()
 {
 	const FluidParameters& fluid = m_PhysicsState->FluidParameters;
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
 
 	float stiffness = fluid.Stiffness;
 	float restDensity = fluid.RestDensity;
 
-	for (int i = 0; i < m_PhysicsState->FluidParticles.size(); i++) {
-
-		FluidParticle& source = m_PhysicsState->FluidParticles[i];
+	for (int i = 0; i < fluidData.size(); i++) {
 
 		if (!fluid.InfluencedByPressure) 
 		{
-			source.Pressure = 0;
+			fluidData.Pressures[i] = 0;
 			continue;
 		}
 
-		float pressure = stiffness * (source.Density - restDensity);
-		source.Pressure = fluid.ClampPressure ? std::max(0.0f, pressure) : pressure;
+		float pressure = stiffness * (fluidData.Densities[i] - restDensity);
+		fluidData.Pressures[i] = fluid.ClampPressure ? std::max(0.0f, pressure) : pressure;
 	}
 }
 
 void PhysicsSolver::UpdateParticlePressureForceDensities()
 {
-	std::vector<FluidParticle>& particles = m_PhysicsState->FluidParticles;
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	BoundaryArrays& boundaryData = m_PhysicsState->BoundaryData;
 	FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
@@ -138,18 +138,16 @@ void PhysicsSolver::UpdateParticlePressureForceDensities()
 	float coeff = -30.0f / (PI * h5);
 	float particleMass = m_PhysicsState->FluidParameters.ParticleMass;
 
-	for (int i = 0; i < particles.size(); i++) {
+	for (int i = 0; i < fluidData.size(); i++) {
 
-		FluidParticle& pi = particles[i];
+		glm::vec2 fluidTerm{};
 
-		glm::vec3 fluidTerm{};
+		ForEachFluidNeighbour(i, [&](int j) {
 
-		ForEachFluidNeighbour(i, [&](const FluidParticle& pj) {
-
-			glm::vec3 r = pi.PredictedPosition - pj.PredictedPosition;
+			glm::vec2 r = fluidData.PredictedPositions[i] - fluidData.PredictedPositions[j];
 			float r2 = glm::dot(r, r);
 
-			float symmetrisedPressure = pi.Pressure / (pi.Density * pi.Density) + pj.Pressure / (pj.Density * pj.Density);
+			float symmetrisedPressure = fluidData.Pressures[i] / (fluidData.Densities[i] * fluidData.Densities[i]) + fluidData.Pressures[j] / (fluidData.Densities[j] * fluidData.Densities[j]);
 
 			fluidTerm += symmetrisedPressure * spikyKernelGradient(r, r2, h, h2, coeff); 
 
@@ -157,14 +155,14 @@ void PhysicsSolver::UpdateParticlePressureForceDensities()
 
 		fluidTerm *= particleMass;
 
-		glm::vec3 boundaryTerm{};
+		glm::vec2 boundaryTerm{};
 
 		if (fluid.InfluencedByBoundaryParticles)
 		{
 
-			ForEachBoundaryNeighbour(i, [&](const BoundaryParticle& pj) {
+			ForEachBoundaryNeighbour(i, [&](int j) {
 
-				glm::vec3 r = pi.PredictedPosition - pj.Position;
+				glm::vec2 r = fluidData.PredictedPositions[i] - boundaryData.Positions[j];
 				float r2 = glm::dot(r, r);
 
 				boundaryTerm += spikyKernelGradient(r, r2, h, h2, coeff);
@@ -172,16 +170,15 @@ void PhysicsSolver::UpdateParticlePressureForceDensities()
 				});
 		}
 
-		boundaryTerm *= pi.Pressure * 2 * particleMass / (pi.Density * pi.Density);
+		boundaryTerm *= fluidData.Pressures[i] * 2 * particleMass / (fluidData.Densities[i] * fluidData.Densities[i]);
 
-		pi.PressureForceDensity = pi.Density * (-fluidTerm - fluid.Gamma2 * boundaryTerm);
-
+		fluidData.PressureForceDensities[i] = fluidData.Densities[i] * (-fluidTerm - fluid.Gamma2 * boundaryTerm);
 	}
 }
 
 void PhysicsSolver::UpdateParticleViscosityForceDensities()
 {
-	std::vector<FluidParticle>& particles = m_PhysicsState->FluidParticles;
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
 	FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
 	float h = fluid.SmoothingRadius;
@@ -190,30 +187,28 @@ void PhysicsSolver::UpdateParticleViscosityForceDensities()
 	float coeff = 40 / (PI * h5);
 	float particleMass = fluid.ParticleMass;
 
-	for (int i = 0; i < particles.size(); i++) {
-
-		FluidParticle& pi = particles[i];
+	for (int i = 0; i < fluidData.size(); i++) {
 
 		if (!fluid.InfluencedByViscousForce) 
 		{
-			pi.ViscousForceDensity = glm::vec3(0);
+			fluidData.ViscousForceDensities[i] = glm::vec2(0);
 			continue;
 		}
 
-		glm::vec3 summation{};
+		glm::vec2 summation{};
 
-		ForEachFluidNeighbour(i, [&](const FluidParticle& pj) {
+		ForEachFluidNeighbour(i, [&](int j) {
 
-			glm::vec3 r = pi.PredictedPosition - pj.PredictedPosition;
+			glm::vec2 r = fluidData.PredictedPositions[i] - fluidData.PredictedPositions[j];
 			float r2 = glm::dot(r, r);
 
-			glm::vec3 symmetrisedVelocity = (pj.Velocity - pi.Velocity);
+			glm::vec2 symmetrisedVelocity = (fluidData.Velocities[j] - fluidData.Velocities[i]);
 
-			summation += symmetrisedVelocity / pj.Density * viscosityLaplacianKernel2D(r2, h, h2, coeff);
+			summation += symmetrisedVelocity / fluidData.Densities[j] * viscosityLaplacianKernel2D(r2, h, h2, coeff);
 
 			});
 
-		pi.ViscousForceDensity = fluid.Viscosity * particleMass * summation;
+		fluidData.ViscousForceDensities[i] = fluid.Viscosity * particleMass * summation;
 
 	}
 
@@ -223,7 +218,7 @@ void PhysicsSolver::UpdateParticleSurfaceTensionForceDensities()
 {
 
 
-	std::vector<FluidParticle>& particles = m_PhysicsState->FluidParticles;
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
 	const FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
 	float h = fluid.SmoothingRadius;
@@ -234,46 +229,44 @@ void PhysicsSolver::UpdateParticleSurfaceTensionForceDensities()
 
 	
 
-	for (int i = 0; i < particles.size(); i++) {
-
-		FluidParticle& pi = particles[i];
+	for (int i = 0; i < fluidData.size(); i++) {
 
 		if (!fluid.InfluencedBySurfaceTension) {
-			pi.SurfaceTensionForceDensity = glm::vec3(0);
-			pi.ColorFieldGradient = glm::vec3(0);
+			fluidData.SurfaceTensionForceDensities[i] = glm::vec2(0);
+			fluidData.ColorFieldGradients[i] = glm::vec2(0);
 			continue;
 		}
 
-		glm::vec3 gradientSummation{};
+		glm::vec2 gradientSummation{};
 		float laplacianSummation = 0;
 
-		ForEachFluidNeighbour(i, [&](const FluidParticle& pj) {
+		ForEachFluidNeighbour(i, [&](int j) {
 
-			glm::vec3 r = pi.PredictedPosition - pj.PredictedPosition;
+			glm::vec2 r = fluidData.PredictedPositions[i] - fluidData.PredictedPositions[j];
 			float r2 = glm::dot(r, r);
 
-			gradientSummation += (1 / pj.Density) * poly6KernelGradient(r, r2, h2, gradientCoeff);
-			laplacianSummation += (1 / pj.Density) * poly6KernelLaplacian(r2, h2, laplacianCoeff);
+			gradientSummation += (1 / fluidData.Densities[j]) * poly6KernelGradient(r, r2, h2, gradientCoeff);
+			laplacianSummation += (1 / fluidData.Densities[j]) * poly6KernelLaplacian(r2, h2, laplacianCoeff);
 
 			});
 
-		glm::vec3 colorFieldGradient = fluid.ParticleMass * gradientSummation;
+		glm::vec2 colorFieldGradient = fluid.ParticleMass * gradientSummation;
 		float colorFieldLaplacian = fluid.ParticleMass * laplacianSummation;
 
-		glm::vec3 n = colorFieldGradient;
+		glm::vec2 n = colorFieldGradient;
 
 		float l = fluid.SurfaceTensionThreshold;
 
 		if (glm::dot(n, n) > l * l) 
 		{
 			float kappa = -(colorFieldLaplacian) / glm::length(n);
-			pi.SurfaceTensionForceDensity = fluid.TensionCoefficient * kappa * n;
-			pi.ColorFieldGradient = n;
+			fluidData.SurfaceTensionForceDensities[i] = fluid.TensionCoefficient * kappa * n;
+			fluidData.ColorFieldGradients[i] = n;
 		}
 		else 
 		{
-			pi.SurfaceTensionForceDensity = glm::vec3(0);
-			pi.ColorFieldGradient = glm::vec3(0);
+			fluidData.SurfaceTensionForceDensities[i] = glm::vec2(0);
+			fluidData.ColorFieldGradients[i] = glm::vec2(0);
 		}
 	}
 }
@@ -281,68 +274,68 @@ void PhysicsSolver::UpdateParticleSurfaceTensionForceDensities()
 void PhysicsSolver::UpdateActualProperties(double timeStep)
 {
 	float dt = (float)timeStep;
-	std::vector<FluidParticle>& particles = m_PhysicsState->FluidParticles;
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
 
-	for (FluidParticle& particle : particles)
-	{
-		glm::vec3 f_i = particle.RecalculateResultantForceDensity(); // pressure + viscous only
-		particle.Acceleration = f_i / particle.Density;
-		particle.Velocity = particle.PredictedVelocity + dt * particle.Acceleration;
-		particle.Position += dt * particle.Velocity;
+	for (int i = 0; i < fluidData.size(); i++) {
 
-		DetectBoundaryCollision(particle);
+		glm::vec2 f_i = fluidData.RecalculateResultantForceDensity(i); // pressure + viscous only
+		fluidData.Accelerations[i] = f_i / fluidData.Densities[i];
+		fluidData.Velocities[i] = fluidData.PredictedVelocities[i] + dt * fluidData.Accelerations[i];
+		fluidData.Positions[i] += dt * fluidData.Velocities[i];
+
+		DetectBoundaryCollision(i);
 	}
 }
 
-void PhysicsSolver::DetectBoundaryCollision(FluidParticle& particle)
+void PhysicsSolver::DetectBoundaryCollision(size_t i)
 {
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
 	const BoundingBox& bounds = m_PhysicsState->BoundaryParameters.ParticleDomain;
 
-	if (particle.Position.y - FluidParticleRadius <= bounds.ymin())
+	if (fluidData.Positions[i].y - FluidParticleRadius <= bounds.ymin())
 	{
-		particle.Position.y = FluidParticleRadius + bounds.ymin();
-		particle.Velocity.y = -particle.Velocity.y * CollisionDampingFactor;
+		fluidData.Positions[i].y = FluidParticleRadius + bounds.ymin();
+		fluidData.Velocities[i].y = -fluidData.Velocities[i].y * CollisionDampingFactor;
 	}
-	else if (particle.Position.y + FluidParticleRadius >= bounds.ymax())
+	else if (fluidData.Positions[i].y + FluidParticleRadius >= bounds.ymax())
 	{
-		particle.Position.y = bounds.ymax() - FluidParticleRadius;
-		particle.Velocity.y = -particle.Velocity.y * CollisionDampingFactor;
+		fluidData.Positions[i].y = bounds.ymax() - FluidParticleRadius;
+		fluidData.Velocities[i].y = -fluidData.Velocities[i].y * CollisionDampingFactor;
 	}
 
-	if (particle.Position.x - FluidParticleRadius <= bounds.xmin())
+	if (fluidData.Positions[i].x - FluidParticleRadius <= bounds.xmin())
 	{
-		particle.Position.x = FluidParticleRadius + bounds.xmin();
-		particle.Velocity.x = -particle.Velocity.x * CollisionDampingFactor;
+		fluidData.Positions[i].x = FluidParticleRadius + bounds.xmin();
+		fluidData.Velocities[i].x = -fluidData.Velocities[i].x * CollisionDampingFactor;
 	}
-	else if (particle.Position.x + FluidParticleRadius >= bounds.xmax())
+	else if (fluidData.Positions[i].x + FluidParticleRadius >= bounds.xmax())
 	{
-		particle.Position.x = bounds.xmax() - FluidParticleRadius;
-		particle.Velocity.x = -particle.Velocity.x * CollisionDampingFactor;
+		fluidData.Positions[i].x = bounds.xmax() - FluidParticleRadius;
+		fluidData.Velocities[i].x = -fluidData.Velocities[i].x * CollisionDampingFactor;
 	}
 }
 
-glm::vec3 PhysicsSolver::getResultantPredictionForce()
+glm::vec2 PhysicsSolver::getResultantPredictionForce()
 {
 	const FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
-	return fluid.InfluencedByGravity ? glm::vec3(0, Gravity, 0) : glm::vec3(0);
+	return fluid.InfluencedByGravity ? glm::vec2(0, Gravity) : glm::vec2(0);
 }
 
 void PhysicsSolver::updateBoundaryParticleSpatialHashGrid()
 {
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
-	std::vector<BoundaryParticle>& particles = m_PhysicsState->BoundaryParticles;
+	BoundaryArrays& boundaryData = m_PhysicsState->BoundaryData;
 
-	m_BoundaryCellEntries.resize(particles.size());
-	m_BoundaryCellStarts.assign(particles.size(), UINT32_MAX);
+	m_BoundaryCellEntries.resize(boundaryData.size());
+	m_BoundaryCellStarts.assign(boundaryData.size(), UINT32_MAX);
 
 	for (int i = 0; i < m_BoundaryCellEntries.size(); i++) {
-		BoundaryParticle& particle = particles[i];
 
-		int cellX = std::floor(particle.Position.x / h);
-		int cellY = std::floor(particle.Position.y / h);
+		int cellX = std::floor(boundaryData.Positions[i].x / h);
+		int cellY = std::floor(boundaryData.Positions[i].y / h);
 
-		uint32_t key = hashCell(cellX, cellY, (uint32_t)particles.size());
+		uint32_t key = hashCell(cellX, cellY, (uint32_t)boundaryData.size());
 
 		m_BoundaryCellEntries[i].first = key;
 		m_BoundaryCellEntries[i].second = i;
@@ -364,18 +357,17 @@ void PhysicsSolver::updateBoundaryParticleSpatialHashGrid()
 void PhysicsSolver::updateFluidParticleSpatialHashGrid()
 {
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
-	std::vector<FluidParticle>& particles = m_PhysicsState->FluidParticles;
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
 
-	m_FluidCellEntries.resize(particles.size());
-	m_FluidCellStarts.assign(particles.size(), UINT32_MAX);
+	m_FluidCellEntries.resize(fluidData.size());
+	m_FluidCellStarts.assign(fluidData.size(), UINT32_MAX);
 
 	for (int i = 0; i < m_FluidCellEntries.size(); i++) {
-		FluidParticle& particle = particles[i];
 
-		int cellX = std::floor(particle.PredictedPosition.x / h);
-		int cellY = std::floor(particle.PredictedPosition.y / h);
+		int cellX = std::floor(fluidData.PredictedPositions[i].x / h);
+		int cellY = std::floor(fluidData.PredictedPositions[i].y / h);
 
-		uint32_t key = hashCell(cellX, cellY, (uint32_t)particles.size());
+		uint32_t key = hashCell(cellX, cellY, (uint32_t)fluidData.size());
 
 		m_FluidCellEntries[i].first = key;
 		m_FluidCellEntries[i].second = i;
@@ -396,23 +388,22 @@ void PhysicsSolver::updateFluidParticleSpatialHashGrid()
 
 void PhysicsSolver::updateFluidNeighborLists()
 {
-	std::vector<FluidParticle>& particles = m_PhysicsState->FluidParticles;
-	if (particles.empty()) return;
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	if (fluidData.empty()) return;
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
 
 	m_FluidNeighborIndices.clear();
 	m_FluidNeighborOffsets.clear();
-	m_FluidNeighborIndices.reserve(32 * particles.size());
-	m_FluidNeighborOffsets.resize(particles.size() + 1);
+	m_FluidNeighborIndices.reserve(32 * fluidData.size());
+	m_FluidNeighborOffsets.resize(fluidData.size() + 1);
 
-	for (int i = 0; i < particles.size(); i++) {
+	for (int i = 0; i < fluidData.size(); i++) {
 
-		const FluidParticle& particle = particles[i];
 
 		m_FluidNeighborOffsets[i] = m_FluidNeighborIndices.size();
 
-		int cellX = std::floor(particle.PredictedPosition.x / h);
-		int cellY = std::floor(particle.PredictedPosition.y / h);
+		int cellX = std::floor(fluidData.PredictedPositions[i].x / h);
+		int cellY = std::floor(fluidData.PredictedPositions[i].y / h);
 
 		uint32_t searchedKeys[9];
 		int searchedKeyCount = 0;
@@ -422,7 +413,7 @@ void PhysicsSolver::updateFluidNeighborLists()
 				int cellToSearchX = cellX + rowOffset;
 				int cellToSearchY = cellY + colOffset;
 
-				uint32_t cellKey = hashCell(cellToSearchX, cellToSearchY, (uint32_t)particles.size());
+				uint32_t cellKey = hashCell(cellToSearchX, cellToSearchY, (uint32_t)fluidData.size());
 
 				bool alreadySearched = false;
 				for (int k = 0; k < searchedKeyCount; k++) {
@@ -443,9 +434,7 @@ void PhysicsSolver::updateFluidNeighborLists()
 
 					uint32_t neighborIndex = m_FluidCellEntries[lookUpIndex].second;
 
-					const FluidParticle& neighbor = particles[neighborIndex];
-
-					glm::vec3 r = particle.PredictedPosition - neighbor.PredictedPosition;
+					glm::vec2 r = fluidData.PredictedPositions[i] - fluidData.PredictedPositions[neighborIndex];
 					float r2 = glm::dot(r, r);
 
 					if (r2 < h * h)
@@ -458,32 +447,30 @@ void PhysicsSolver::updateFluidNeighborLists()
 
 	}
 
-	m_FluidNeighborOffsets[particles.size()] = m_FluidNeighborIndices.size();
+	m_FluidNeighborOffsets[fluidData.size()] = m_FluidNeighborIndices.size();
 }
 
 void PhysicsSolver::updateBoundaryNeighborLists()
 {
-	std::vector<FluidParticle>& fluidParticles = m_PhysicsState->FluidParticles;
-	std::vector<BoundaryParticle>& boundaryParticles = m_PhysicsState->BoundaryParticles;
+	FluidArrays& fluidData = m_PhysicsState->FluidData;
+	BoundaryArrays& boundaryData = m_PhysicsState->BoundaryData;
 
-	if (fluidParticles.empty()) return;
+	if (fluidData.empty()) return;
 	float h = m_PhysicsState->FluidParameters.SmoothingRadius;
 
 	m_BoundaryNeighborIndices.clear();
 	m_BoundaryNeighborOffsets.clear();
-	m_BoundaryNeighborIndices.reserve(32 * boundaryParticles.size());
-	m_BoundaryNeighborOffsets.resize(fluidParticles.size() + 1);
+	m_BoundaryNeighborIndices.reserve(32 * boundaryData.size());
+	m_BoundaryNeighborOffsets.resize(fluidData.size() + 1);
 
-	for (int i = 0; i < fluidParticles.size(); i++) {
-
-		const FluidParticle& particle = fluidParticles[i];
+	for (int i = 0; i < fluidData.size(); i++) {
 
 		m_BoundaryNeighborOffsets[i] = m_BoundaryNeighborIndices.size();
 
-		if (boundaryParticles.empty()) continue;
+		if (boundaryData.empty()) continue;
 
-		int cellX = std::floor(particle.PredictedPosition.x / h);
-		int cellY = std::floor(particle.PredictedPosition.y / h);
+		int cellX = std::floor(fluidData.PredictedPositions[i].x / h);
+		int cellY = std::floor(fluidData.PredictedPositions[i].y / h);
 
 		uint32_t searchedKeys[9];
 		int searchedKeyCount = 0;
@@ -493,7 +480,7 @@ void PhysicsSolver::updateBoundaryNeighborLists()
 				int cellToSearchX = cellX + rowOffset;
 				int cellToSearchY = cellY + colOffset;
 
-				uint32_t cellKey = hashCell(cellToSearchX, cellToSearchY, (uint32_t)boundaryParticles.size());
+				uint32_t cellKey = hashCell(cellToSearchX, cellToSearchY, (uint32_t)boundaryData.size());
 
 				bool alreadySearched = false;
 				for (int k = 0; k < searchedKeyCount; k++) {
@@ -514,9 +501,7 @@ void PhysicsSolver::updateBoundaryNeighborLists()
 
 					uint32_t neighborIndex = m_BoundaryCellEntries[lookUpIndex].second;
 
-					const BoundaryParticle& neighbor = boundaryParticles[neighborIndex];
-
-					glm::vec3 r = particle.PredictedPosition - neighbor.Position;
+					glm::vec2 r = fluidData.PredictedPositions[i] - boundaryData.Positions[neighborIndex];
 					float r2 = glm::dot(r, r);
 
 					if (r2 < h * h)
@@ -529,7 +514,7 @@ void PhysicsSolver::updateBoundaryNeighborLists()
 
 	}
 
-	m_BoundaryNeighborOffsets[fluidParticles.size()] = m_BoundaryNeighborIndices.size();
+	m_BoundaryNeighborOffsets[fluidData.size()] = m_BoundaryNeighborIndices.size();
 }
 
 
@@ -562,21 +547,21 @@ GammaTemplate PhysicsSolver::generateGammaCorrectionTemplate()
 
 	int K = std::ceil(fluid.SmoothingRadius / fluid.ParticleSpacing) + 1;
 
-	templ.BoundaryParticles.push_back(BoundaryParticle({ 0, 0, 0 }));
+	templ.BoundaryPositions.push_back({ 0, 0 });
 
 	//push the boundary particles first
 	for (int k = 1; k <= K; k++) {
-		templ.BoundaryParticles.push_back(BoundaryParticle({ k * d, 0, 0 }));
-		templ.BoundaryParticles.push_back(BoundaryParticle({ -k * d, 0, 0 }));
+		templ.BoundaryPositions.push_back({ k * d, 0 });
+		templ.BoundaryPositions.push_back({ -k * d, 0});
 	}
 
 	//push the fluid particles next. test particle is 1 above wall, so use K+1
 	for (int row = 1; row <= K + 1; row++) {
-		templ.FluidParticles.push_back(FluidParticle({ 0, row * d, 0 }));
+		templ.FluidPositions.push_back({ 0, row * d});
 
 		for (int k = 1; k <= K; k++) {
-			templ.FluidParticles.push_back(FluidParticle({ k * d, row * d, 0 }));
-			templ.FluidParticles.push_back(FluidParticle({ -k * d, row * d, 0 }));
+			templ.FluidPositions.push_back({ k * d, row * d});
+			templ.FluidPositions.push_back({ -k * d, row * d});
 		}
 	}
 
@@ -585,7 +570,6 @@ GammaTemplate PhysicsSolver::generateGammaCorrectionTemplate()
 
 void PhysicsSolver::updateGamma1(const GammaTemplate& templ)
 {
-	const FluidParticle& testParticle = templ.FluidParticles[0];
 	FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
 	float d = fluid.ParticleSpacing;
@@ -599,21 +583,19 @@ void PhysicsSolver::updateGamma1(const GammaTemplate& templ)
 
 	float c2 = 0;
 
-	for (const FluidParticle& fluidParticle : templ.FluidParticles) {
+	for (int i = 0; i < templ.FluidPositions.size(); i++) {
 
-		glm::vec3 r = testParticle.Position - fluidParticle.Position;
+		glm::vec2 r = templ.FluidPositions[0] - templ.FluidPositions[i];
 		float r2 = glm::dot(r, r);
 
 		c2 += poly6Kernel(r2, h2, coeff);
-
 	}
 
 	float c3 = 0;
 
-	for (const BoundaryParticle& boundaryParticle : templ.BoundaryParticles) {
+	for (int i = 0; i < templ.BoundaryPositions.size(); i++) {
 
-		glm::vec3 r = testParticle.Position - boundaryParticle.Position;
-
+		glm::vec2 r = templ.FluidPositions[0] - templ.BoundaryPositions[i];
 		float r2 = glm::dot(r, r);
 
 		c3 += poly6Kernel(r2, h2, coeff);
@@ -624,7 +606,6 @@ void PhysicsSolver::updateGamma1(const GammaTemplate& templ)
 
 void PhysicsSolver::updateGamma2(const GammaTemplate& templ)
 {
-	const FluidParticle& testParticle = templ.FluidParticles[0];
 	FluidParameters& fluid = m_PhysicsState->FluidParameters;
 
 	float h = fluid.SmoothingRadius;
@@ -633,23 +614,23 @@ void PhysicsSolver::updateGamma2(const GammaTemplate& templ)
 	float h8 = h2 * h2 * h2 * h2;
 	float coeff = -30.0f / (PI * h5);
 
-	glm::vec3 c1 = {};
+	glm::vec2 c1 = {};
 
-	for (const FluidParticle& fluidParticle : templ.FluidParticles) {
 
-		glm::vec3 r = testParticle.Position - fluidParticle.Position;
+	for (int i = 0; i < templ.FluidPositions.size(); i++) {
+
+		glm::vec2 r = templ.FluidPositions[0] - templ.FluidPositions[i];
 		float r2 = glm::dot(r, r);
 
 		c1 += spikyKernelGradient(r, r2, h, h2, coeff);
 
 	}
 
-	glm::vec3 c2{};
+	glm::vec2 c2{};
 
-	for (const BoundaryParticle& boundaryParticle : templ.BoundaryParticles) {
+	for (int i = 0; i < templ.BoundaryPositions.size(); i++) {
 
-		glm::vec3 r = testParticle.Position - boundaryParticle.Position;
-
+		glm::vec2 r = templ.FluidPositions[0] - templ.BoundaryPositions[i];
 		float r2 = glm::dot(r, r);
 
 		c2 += spikyKernelGradient(r, r2, h, h2, coeff);
@@ -671,9 +652,9 @@ float PhysicsSolver::poly6Kernel(float r2, float h2, float coeff)
 	return coeff * diff * diff * diff;
 }
 
-glm::vec3 PhysicsSolver::poly6KernelGradient(glm::vec3 r, float r2, float h2, float coeff)
+glm::vec2 PhysicsSolver::poly6KernelGradient(glm::vec2 r, float r2, float h2, float coeff)
 {
-	if (r2 >= h2) return glm::vec3(0);
+	if (r2 >= h2) return glm::vec2(0);
 
 	float diff = h2 - r2;
 
@@ -689,9 +670,9 @@ float PhysicsSolver::poly6KernelLaplacian(float r2, float h2, float coeff)
 	return coeff * diff * (h2 - 3.0f * r2);
 }
 
-glm::vec3 PhysicsSolver::spikyKernelGradient(glm::vec3 r, float r2, float h, float h2, float coeff)
+glm::vec2 PhysicsSolver::spikyKernelGradient(glm::vec2 r, float r2, float h, float h2, float coeff)
 {
-	if (r2 == 0.0f || r2 >= h2) return glm::vec3(0);
+	if (r2 == 0.0f || r2 >= h2) return glm::vec2(0);
 
 	float dst = std::sqrt(r2);
 

@@ -221,9 +221,6 @@
     <ClInclude Include="src\core\abstraction\UniformBuffer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\Data\BoundaryParticle.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\app\Data\BoundingBox.h">
       <Filter>Header Files</Filter>
     </ClInclude>

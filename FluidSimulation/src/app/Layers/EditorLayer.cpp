@@ -190,10 +190,10 @@ void EditorLayer::DrawVisualisationControlPanel()
             if (m_SceneData->HighlightSpecimenNeighbors)
                 ImGui::ColorEdit3("Highlight Color", glm::value_ptr(m_SceneData->SpecimenNeighborColor), ImGuiColorEditFlags_PickerHueWheel);
 
-            ImGui::DragInt("Particle No.", &m_SceneData->SpecimenIndex, 1, 0, m_SceneData->PhysicsData->FluidParticles.size());
+            ImGui::DragInt("Particle No.", &m_SceneData->SpecimenIndex, 1, 0, m_SceneData->PhysicsData->FluidData.size());
             ImGui::SameLine();
             if (ImGui::Button("Select Middle"))
-                m_SceneData->SpecimenIndex = m_SceneData->PhysicsData->FluidParticles.size() / 2;
+                m_SceneData->SpecimenIndex = m_SceneData->PhysicsData->FluidData.size() / 2;
 
             ImGui::PopItemWidth();
         }
@@ -219,40 +219,40 @@ void EditorLayer::DrawInspector()
 {
     ImGui::Begin("Particle Inspector");
 
-    std::vector<FluidParticle>& particles = m_SceneData->PhysicsData->FluidParticles;
-    if (particles.empty()) {
+    FluidArrays& fluidData = m_SceneData->PhysicsData->FluidData;
+    if (fluidData.empty()) {
         ImGui::TextDisabled("No particles");
         ImGui::End();
         return;
     }
 
-    FluidParticle& specimen = particles[std::min((size_t)m_SceneData->SpecimenIndex, particles.size() - 1)];
+    size_t specimenIndex = std::min((size_t)m_SceneData->SpecimenIndex, fluidData.size() - 1);
 
     ImGui::PushItemWidth(200);
 
-    ImGui::DragInt("Particle No.", &m_SceneData->SpecimenIndex, 1, 0, m_SceneData->PhysicsData->FluidParticles.size());
+    ImGui::DragInt("Particle No.", &m_SceneData->SpecimenIndex, 1, 0, m_SceneData->PhysicsData->FluidData.size() - 1);
 
     //kinematics
     ImGui::SeparatorText("Kinematics");
-    ImGui::DragFloat2("Position", glm::value_ptr(specimen.Position), 1, 0.0f, 1000.0f);
+    ImGui::DragFloat2("Position", glm::value_ptr(fluidData.Positions[specimenIndex]), 1, 0.0f, 1000.0f);
     ImGui::BeginDisabled();
-    ImGui::InputFloat2("Velocity", glm::value_ptr(specimen.Velocity), "%.3f");
-    ImGui::InputFloat2("Acceleration", glm::value_ptr(specimen.Acceleration), "%.3f");
+    ImGui::InputFloat2("Velocity", glm::value_ptr(fluidData.Velocities[specimenIndex]), "%.3f");
+    ImGui::InputFloat2("Acceleration", glm::value_ptr(fluidData.Accelerations[specimenIndex]), "%.3f");
     ImGui::EndDisabled();
 
     //sph scalar quantities
     ImGui::SeparatorText("SPH Scalar Fields");
     ImGui::BeginDisabled();
-    ImGui::InputFloat("Density", &specimen.Density, 0.0f, 0.0f, "%.3f");
-    ImGui::InputFloat("Pressure", &specimen.Pressure, 0.0f, 0.0f, "%.3f");
+    ImGui::InputFloat("Density", &fluidData.Densities[specimenIndex], 0.0f, 0.0f, "%.3f");
+    ImGui::InputFloat("Pressure", &fluidData.Pressures[specimenIndex], 0.0f, 0.0f, "%.3f");
     ImGui::EndDisabled();
 
     //sph vector quantites
     ImGui::SeparatorText("SPH Vector Fields");
     ImGui::BeginDisabled();
-    ImGui::InputFloat2("Pressure Force Density", glm::value_ptr(specimen.PressureForceDensity), "%.3f");
-    ImGui::InputFloat2("Viscous Force Density", glm::value_ptr(specimen.ViscousForceDensity), "%.3f");
-    ImGui::InputFloat2("Color Field Gradient", glm::value_ptr(specimen.ColorFieldGradient), "%.3f");
+    ImGui::InputFloat2("Pressure Force Density", glm::value_ptr(fluidData.PressureForceDensities[specimenIndex]), "%.3f");
+    ImGui::InputFloat2("Viscous Force Density", glm::value_ptr(fluidData.ViscousForceDensities[specimenIndex]), "%.3f");
+    ImGui::InputFloat2("Color Field Gradient", glm::value_ptr(fluidData.ColorFieldGradients[specimenIndex]), "%.3f");
     ImGui::EndDisabled();
 
     ImGui::PopItemWidth();
@@ -269,7 +269,7 @@ void EditorLayer::DrawStats()
 
     ImGui::Begin("Stats");
     ImGui::Text("%.1f FPS  |  %.3f ms/frame", io.Framerate, 1000.0f / io.Framerate);
-    ImGui::Text("Particles: %d", (int)m_SceneData->PhysicsData->FluidParticles.size());
+    ImGui::Text("Particles: %d", (int)m_SceneData->PhysicsData->FluidData.size());
     ImGui::Text("Window: %d x %d  |  Viewport: %.0f x %.0f", width, height, viewport.width(), viewport.height());
     ImGui::End();
 }

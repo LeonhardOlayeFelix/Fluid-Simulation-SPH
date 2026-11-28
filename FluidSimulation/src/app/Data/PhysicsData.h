@@ -3,12 +3,11 @@
 #include <glm/glm.hpp>
 #include "FluidParticle.h"
 #include "ParameterData.h"
-#include "BoundaryParticle.h"
 
 struct PhysicsData
 {
-	std::vector<FluidParticle> FluidParticles;
-	std::vector<BoundaryParticle> BoundaryParticles;
+	FluidArrays FluidData;
+	BoundaryArrays BoundaryData;
 
 	FluidParameters FluidParameters;
 	BoundaryParameters BoundaryParameters;

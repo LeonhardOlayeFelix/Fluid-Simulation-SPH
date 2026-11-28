@@ -11,8 +11,8 @@
 #include "../Data/PhysicsData.h"
 
 struct GammaTemplate {
-	std::vector<FluidParticle> FluidParticles;
-	std::vector<BoundaryParticle> BoundaryParticles;
+	std::vector<glm::vec2> FluidPositions;
+	std::vector<glm::vec2> BoundaryPositions;
 
 };
 
@@ -52,9 +52,9 @@ private:
 	void UpdateParticleViscosityForceDensities();
 	void UpdateParticleSurfaceTensionForceDensities();
 	void UpdateActualProperties(double timeStep);
-	void DetectBoundaryCollision(FluidParticle& particle);
+	void DetectBoundaryCollision(size_t i);
 
-	glm::vec3 getResultantPredictionForce();
+	glm::vec2 getResultantPredictionForce();
 	void updateBoundaryParticleSpatialHashGrid();
 	void updateFluidParticleSpatialHashGrid();
 	void updateFluidNeighborLists();
@@ -65,16 +65,14 @@ private:
 	void updateGamma1(const GammaTemplate& templ);
 	void updateGamma2(const GammaTemplate& templ);
 	static float poly6Kernel(float r2, float h2, float coeff);
-	static glm::vec3 poly6KernelGradient(glm::vec3 r, float r2, float h2, float coeff);
+	static glm::vec2 poly6KernelGradient(glm::vec2 r, float r2, float h2, float coeff);
 	static float poly6KernelLaplacian(float r2, float h2, float coeff);
-	static glm::vec3 spikyKernelGradient(glm::vec3 r, float r2, float h, float h2, float coeff);
+	static glm::vec2 spikyKernelGradient(glm::vec2 r, float r2, float h, float h2, float coeff);
 	static float viscosityLaplacianKernel2D(float r2, float h, float h2, float coeff);
 
 
 	template <typename Callback>
 	void ForEachFluidNeighbour(uint32_t particleIndex, Callback callback) {
-
-		std::vector<FluidParticle>& particles = m_PhysicsState->FluidParticles;
 
 		uint32_t offset = m_FluidNeighborOffsets[particleIndex];
 
@@ -84,17 +82,13 @@ private:
 
 			uint32_t neighborIndex = m_FluidNeighborIndices[i];
 
-			const FluidParticle& pj = particles[neighborIndex];
-
-			callback(pj);
+			callback(neighborIndex);
 
 		}
 	}
 
 	template <typename Callback>
 	void ForEachBoundaryNeighbour(uint32_t particleIndex, Callback callback) {
-
-		std::vector<BoundaryParticle>& particles = m_PhysicsState->BoundaryParticles;
 
 		uint32_t offset = m_BoundaryNeighborOffsets[particleIndex];
 
@@ -104,9 +98,7 @@ private:
 
 			uint32_t neighborIndex = m_BoundaryNeighborIndices[i];
 
-			const BoundaryParticle& pj = particles[neighborIndex];
-
-			callback(pj);
+			callback(neighborIndex);
 
 		}
 	}

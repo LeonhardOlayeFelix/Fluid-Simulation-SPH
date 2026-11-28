@@ -24,23 +24,23 @@ public:
 	void EndFrame();
 	void WriteSceneData();
 	void ReadSceneData();
-	void UpdateFluidParticleInstanceBuffers(const std::vector<FluidParticle>& particles);
-	void UpdateBoundaryParticleInstanceBuffers(const std::vector<BoundaryParticle>& particles);
+	void UpdateFluidParticleInstanceBuffers(const FluidArrays& particles);
+	void UpdateBoundaryParticleInstanceBuffers(const BoundaryArrays& particles);
 
 	inline unsigned int GetFrameBufferTextureId() { return m_ResolveFbo.GetColorTexture().GetId(); };
 	void OnGuiViewportSizeChanged();
-	void DrawFluidParticles(const std::vector<FluidParticle>& particles);
-	void DrawBoundaryParticles(const std::vector<BoundaryParticle>& boundaryParticles);
-	void DrawForceArrows(const std::vector<FluidParticle>& particles);
-	void DrawKernelRadiusFallOff(glm::vec3 position);
-	void DrawKernelRadiusOutline(glm::vec3 position);
+	void DrawFluidParticles(const FluidArrays& particles);
+	void DrawBoundaryParticles(const BoundaryArrays& boundaryParticles);
+	void DrawForceArrows(const FluidArrays& particles);
+	void DrawKernelRadiusFallOff(glm::vec2 position);
+	void DrawKernelRadiusOutline(glm::vec2 position);
 	void DrawBoundingBox(BoundingBox box);
 
 private:
 	ShaderProgram& selectFluidParticleShader();
 	void setFluidParticleShaderUniforms(ShaderProgram& shader);
 	float getAspectRatio();
-	float getMaxForceLength(const std::vector<FluidParticle>& particles);
+	float getMaxForceLength(const FluidArrays& particles);
 
 private:
 	std::shared_ptr<SceneData> m_SceneData;
@@ -88,12 +88,5 @@ private:
 
 	UniformBuffer m_MatricesUbo;
 
-
-
-	std::vector<glm::vec3> m_FluidTranslations;
-	std::vector<glm::vec3> m_BoundaryTranslations;
-	std::vector<glm::vec3> m_FluidForceDensities;
-	std::vector<glm::vec3> m_FluidVelocities;
-	std::vector<glm::vec3> m_FluidColorFieldGradients;
 };
 

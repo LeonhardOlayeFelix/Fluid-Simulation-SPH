@@ -1,39 +1,57 @@
 #pragma once
-#include <glad/glad.h>
-#include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <vector>
 
-struct FluidParticle {
-public:
-	glm::vec3 Position{};
-	glm::vec3 PredictedVelocity{};
-	glm::vec3 PredictedPosition{};
-	glm::vec3 Velocity{};
-	glm::vec3 Acceleration{};
+struct BoundaryArrays {
+	std::vector<glm::vec2> Positions{};
 
-	glm::vec3 PressureForceDensity{};
-	glm::vec3 ViscousForceDensity{};
-	glm::vec3 SurfaceTensionForceDensity{};
-	glm::vec3 ColorFieldGradient{};
+	inline void clear() { Positions.clear(); }
+	inline bool empty() const { return size() == 0; }
+	inline size_t size() const { return Positions.size(); }
+	inline void resize(size_t n) { Positions.resize(n); }
+	inline void reserve(size_t n) { Positions.reserve(n); }
+};
+struct FluidArrays {
+	std::vector<glm::vec2> Positions{};
+	std::vector<glm::vec2> PredictedPositions{};
+	std::vector<glm::vec2> Velocities{};
+	std::vector<glm::vec2> PredictedVelocities{};
+	std::vector<glm::vec2> Accelerations{};
+	std::vector<glm::vec2> PressureForceDensities{};
+	std::vector<glm::vec2> ViscousForceDensities{};
+	std::vector<glm::vec2> SurfaceTensionForceDensities{};
+	std::vector<glm::vec2> ColorFieldGradients{};
+	std::vector<glm::vec2> ResultantForceDensities{};
+	std::vector<float> Densities{};
+	std::vector<float> Pressures{};
 
-	glm::vec3 ResultantForceDensity{};
-	float Density{ 0 };
-	float Pressure{ 0 };
 
-	FluidParticle() = default;
-	FluidParticle(glm::vec3 position) : Position(position) {};
-	FluidParticle(glm::vec2 position, glm::vec2 velocity)
-	{
-		Position = glm::vec3(position, 0);
-		Velocity = glm::vec3(velocity, 0);
+	inline void resize(size_t n) {
+		Positions.resize(n);
+		PredictedPositions.resize(n);
+		Velocities.resize(n);
+		PredictedVelocities.resize(n);
+		Accelerations.resize(n);
+		PressureForceDensities.resize(n);
+		ViscousForceDensities.resize(n);
+		SurfaceTensionForceDensities.resize(n);
+		ColorFieldGradients.resize(n);
+		ResultantForceDensities.resize(n);
+		Densities.resize(n);
+		Pressures.resize(n);
+
 	}
 
-	glm::vec3 RecalculateResultantForceDensity()
+	inline bool empty() const { return size() == 0; }
+	inline size_t size() const { return Positions.size(); }
+
+	inline glm::vec2 RecalculateResultantForceDensity(size_t i)
 	{
-		ResultantForceDensity = PressureForceDensity + ViscousForceDensity + SurfaceTensionForceDensity;
-		return ResultantForceDensity;
+		ResultantForceDensities[i] = PressureForceDensities[i] + ViscousForceDensities[i] + SurfaceTensionForceDensities[i];
+		return ResultantForceDensities[i];
 
 	}
+
 };

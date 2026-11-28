@@ -3,8 +3,8 @@
 
 void PhysicsData::OrganiseFluidParticlesIntoGrid(int count, float spacing)
 {
-    std::vector<FluidParticle> particles;
-    particles.reserve(count);
+    FluidArrays fluidData;
+    fluidData.resize(count);
 
     int sideLength = (int)std::ceil(std::sqrt((float)count));
 
@@ -16,11 +16,12 @@ void PhysicsData::OrganiseFluidParticlesIntoGrid(int count, float spacing)
         int row = i / sideLength;
         int col = i % sideLength;
 
-        glm::vec3 position{ origin.x + col * spacing, origin.y + row * spacing, 0.0f };
-        particles.emplace_back(position, glm::vec3{});
+        glm::vec2 position{ origin.x + col * spacing, origin.y + row * spacing};
+        fluidData.Positions[i] = position;
+
     }
 
-    FluidParticles = std::move(particles);
+    FluidData = std::move(fluidData);
 }
 
 void PhysicsData::OrganiseBoundaryParticles()
@@ -32,7 +33,7 @@ void PhysicsData::OrganiseBoundaryParticles()
     
     BoundingBox surfaceToSample = BoundingBox(domain.min() - glm::vec2{ offset, offset }, domain.max() + glm::vec2{ offset, offset });
 
-    BoundaryParticles.clear();
+    BoundaryData.clear();
 
     int nx = std::max(1, (int)std::round(surfaceToSample.width() / d));
     int ny = std::max(1, (int)std::round(surfaceToSample.height() / d));
@@ -40,18 +41,18 @@ void PhysicsData::OrganiseBoundaryParticles()
     float dx = surfaceToSample.width() / nx;
     float dy = surfaceToSample.height() / ny;
 
-    BoundaryParticles.reserve(2 * (nx + 1) + 2 * (ny - 1));
+    BoundaryData.reserve(2 * (nx + 1) + 2 * (ny - 1));
 
     for (int i = 0; i <= nx; i++) {
         float x = surfaceToSample.xmin() + i * dx;
-        BoundaryParticles.push_back(BoundaryParticle({ x, surfaceToSample.ymin(), 0 }));
-        BoundaryParticles.push_back(BoundaryParticle({ x, surfaceToSample.ymax(), 0 }));
+        BoundaryData.Positions.push_back({ x, surfaceToSample.ymin() });
+        BoundaryData.Positions.push_back({ x, surfaceToSample.ymax() });
     }
 
     for (int j = 1; j < ny; j++) {
         float y = surfaceToSample.ymin() + j * dy;
-        BoundaryParticles.push_back(BoundaryParticle({ surfaceToSample.xmin(), y, 0 }));
-        BoundaryParticles.push_back(BoundaryParticle({ surfaceToSample.xmax(), y, 0 }));
+        BoundaryData.Positions.push_back({ surfaceToSample.xmin(), y });
+        BoundaryData.Positions.push_back({ surfaceToSample.xmax(), y });
     }
 
     BoundaryParameters.Stale = true;
