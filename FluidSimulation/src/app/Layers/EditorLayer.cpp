@@ -1,11 +1,11 @@
 #include "EditorLayer.h"
 #include "../Application.h"
-#include "../Physics/PhysicsSolver.h"
+#include "../Physics/PhysicsSolver2D.h"
 #include "../../vendor/imgui/imgui.h"
 #include "../../vendor/imgui/imgui_impl_glfw.h"
 #include "../../vendor/imgui/imgui_impl_opengl3.h"
 
-EditorLayer::EditorLayer(std::shared_ptr<SceneData> sceneData) : m_SceneData(sceneData)
+EditorLayer::EditorLayer(std::shared_ptr<SceneData2D> sceneData) : m_SceneData(sceneData)
 {}
 
 EditorLayer::~EditorLayer()
@@ -64,8 +64,8 @@ void EditorLayer::DrawSimulationControlsControlPanel()
     ImGui::Begin("Simulation Controls");
     ImGui::PushItemWidth(100);
 
-    PhysicsData& state = *m_SceneData->PhysicsData;
-    FluidParameters& fluidParameters = state.FluidParameters;
+    PhysicsData2D& state = *m_SceneData->PhysicsData;
+    FluidParameters2D& fluidParameters = state.FluidParameters;
 
 
 
@@ -152,7 +152,7 @@ void EditorLayer::DrawVisualisationControlPanel()
         ImGui::SeparatorText("Fluid Particles");
         ImGui::Checkbox("Match Fluid Particle Size to Spacing", &m_SceneData->MatchBallSizeToSpacing);
         ImGui::BeginDisabled(m_SceneData->MatchBallSizeToSpacing);
-        ImGui::DragFloat("Fluid Particle Radius", &PhysicsSolver::FluidParticleRadius, 0.1f, 0.1f, 50.0f);
+        ImGui::DragFloat("Fluid Particle Radius", &PhysicsSolver2D::FluidParticleRadius, 0.1f, 0.1f, 50.0f);
         ImGui::EndDisabled();
 
         ImGui::SeparatorText("Overlays");
@@ -162,7 +162,7 @@ void EditorLayer::DrawVisualisationControlPanel()
         ImGui::Checkbox("Show Boundary", &m_SceneData->ShowParticleDomain);
         ImGui::Checkbox("Show Boundary Particles", &m_SceneData->ShowBoundaryParticles);
         if (m_SceneData->ShowBoundaryParticles)
-            ImGui::DragFloat("Boundary Particle Radius", &PhysicsSolver::BoundaryParticleRadius, 0.1f, 0.1f, 50.0f);
+            ImGui::DragFloat("Boundary Particle Radius", &PhysicsSolver2D::BoundaryParticleRadius, 0.1f, 0.1f, 50.0f);
 
         ImGui::SeparatorText("Shading");
         static const char* particleShaderNames[] = { "Plain Shader", "Specimen Shader", "Velocity Shader", "Surface Tension Shader" };
@@ -219,7 +219,7 @@ void EditorLayer::DrawInspector()
 {
     ImGui::Begin("Particle Inspector");
 
-    FluidData& fluidData = m_SceneData->PhysicsData->FluidData;
+    FluidData2D& fluidData = m_SceneData->PhysicsData->FluidData;
     if (fluidData.empty()) {
         ImGui::TextDisabled("No particles");
         ImGui::End();
@@ -262,7 +262,7 @@ void EditorLayer::DrawInspector()
 void EditorLayer::DrawStats()
 {
     ImGuiIO& io = ImGui::GetIO();
-    const BoundingBox& viewport = m_SceneData->Viewport;
+    const BoundingBox2D& viewport = m_SceneData->Viewport;
 
     int width, height;
     glfwGetWindowSize(Application::Get()->GetWindow()->Handle(), &width, &height);

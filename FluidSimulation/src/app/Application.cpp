@@ -16,9 +16,9 @@ Application::Application(ApplicationSpec appSpec) : m_AppSpec(appSpec)
     initWindow();
     initImGui();
 
-    m_SceneData = std::make_shared<SceneData>();
-    m_PhysicsLayer = std::make_shared<PhysicsLayer>(m_SceneData->PhysicsData);
-    m_RenderLayer = std::make_shared<RenderLayer>(m_SceneData);
+    m_SceneData = std::make_shared<SceneData2D>();
+    m_PhysicsLayer = std::make_shared<PhysicsLayer2D>(m_SceneData->PhysicsData);
+    m_RenderLayer = std::make_shared<RenderLayer2D>(m_SceneData);
     m_EditorLayer = std::make_shared<EditorLayer>(m_SceneData);
 }
 

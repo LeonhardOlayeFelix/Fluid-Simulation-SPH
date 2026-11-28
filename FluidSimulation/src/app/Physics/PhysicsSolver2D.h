@@ -6,9 +6,9 @@
 #include <functional>
 #include <utility>
 
-#include "../Data/ParticleData.h"
-#include "../Data/ParameterData.h"
-#include "../Data/PhysicsData.h"
+#include "../Data/ParticleData2D.h"
+#include "../Data/ParameterData2D.h"
+#include "../Data/PhysicsData2D.h"
 
 struct GammaTemplate {
 	std::vector<glm::vec2> FluidPositions;
@@ -16,7 +16,7 @@ struct GammaTemplate {
 
 };
 
-class PhysicsSolver {
+class PhysicsSolver2D {
 public:
 
 	inline static float MetersGravity = -9.81;
@@ -27,12 +27,12 @@ public:
 	inline static float BoundaryParticleRadius = 3;
 	inline static constexpr float PI = 3.141592;
 
-	PhysicsSolver(std::shared_ptr<PhysicsData> physicsState);
+	PhysicsSolver2D(std::shared_ptr<PhysicsData2D> physicsState);
 
 	void Update(double timeStep);
 
 private:
-	std::shared_ptr<PhysicsData> m_PhysicsState;
+	std::shared_ptr<PhysicsData2D> m_PhysicsState;
 	std::vector<std::pair<uint32_t, uint32_t>> m_FluidCellEntries;      // (cell key, fluid index) pairs, sorted by key
 	std::vector<uint32_t> m_FluidCellStarts;                            // by cell key: first entry in m_FluidCellEntries, or UINT32_MAX
 	std::vector<std::pair<uint32_t, uint32_t>> m_BoundaryCellEntries;   // (cell key, boundary index) pairs, sorted by key

@@ -3,8 +3,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <memory>
-#include "PhysicsData.h"
-#include "BoundingBox.h"
+#include "PhysicsData2D.h"
+#include "BoundingBox2D.h"
 
 enum class FluidParticleShaderTypes {
 	PlainShader,
@@ -14,12 +14,12 @@ enum class FluidParticleShaderTypes {
 };
 
 
-struct SceneData
+struct SceneData2D
 {
 
-	std::shared_ptr<PhysicsData> PhysicsData;
+	std::shared_ptr<PhysicsData2D> PhysicsData;
 
-	BoundingBox Viewport;
+	BoundingBox2D Viewport;
 
 	bool ShowForceArrow = false;
 	bool ShowBoundaryParticles = false;
@@ -48,7 +48,7 @@ struct SceneData
 	bool ShowKernelRadius = true;
 
 
-	SceneData();
+	SceneData2D();
 };
 
 

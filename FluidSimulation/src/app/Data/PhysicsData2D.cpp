@@ -1,9 +1,9 @@
-#include "PhysicsData.h"
+#include "PhysicsData2D.h"
 #include <random>
 
-void PhysicsData::OrganiseFluidParticles(int count, float spacing)
+void PhysicsData2D::OrganiseFluidParticles(int count, float spacing)
 {
-    struct FluidData fluidData;
+    FluidData2D fluidData;
     fluidData.resize(count);
 
     int sideLength = (int)std::ceil(std::sqrt((float)count));
@@ -24,14 +24,14 @@ void PhysicsData::OrganiseFluidParticles(int count, float spacing)
     FluidData = std::move(fluidData);
 }
 
-void PhysicsData::OrganiseBoundaryParticles()
+void PhysicsData2D::OrganiseBoundaryParticles()
 {
     float d = FluidParameters.ParticleSpacing;
     float offset = d / 2;
 
-    BoundingBox domain = BoundaryParameters.ParticleDomain;
+    BoundingBox2D domain = BoundaryParameters.ParticleDomain;
     
-    BoundingBox surfaceToSample = BoundingBox(domain.min() - glm::vec2{ offset, offset }, domain.max() + glm::vec2{ offset, offset });
+    BoundingBox2D surfaceToSample = BoundingBox2D(domain.min() - glm::vec2{ offset, offset }, domain.max() + glm::vec2{ offset, offset });
 
     BoundaryData.clear();
 

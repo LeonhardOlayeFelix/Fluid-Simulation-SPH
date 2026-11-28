@@ -9,14 +9,14 @@
 
 #include "../../core/Layer.h"
 #include "../../core/abstraction/Includes.h"
-#include "../Data/SceneData.h"
+#include "../Data/SceneData2D.h"
 
 
-class RenderLayer : public Layer
+class RenderLayer2D : public Layer
 {
 public:
-	RenderLayer(std::shared_ptr<SceneData> sceneData);
-	virtual ~RenderLayer() override;
+	RenderLayer2D(std::shared_ptr<SceneData2D> sceneData);
+	virtual ~RenderLayer2D() override;
 	virtual void OnUpdate(double ts) override;
 	virtual void OnRender() override;
 
@@ -24,26 +24,26 @@ public:
 	void EndFrame();
 	void WriteSceneData();
 	void ReadSceneData();
-	void UpdateFluidParticleInstanceBuffers(const FluidData& particles);
-	void UpdateBoundaryParticleInstanceBuffers(const BoundaryData& particles);
+	void UpdateFluidParticleInstanceBuffers(const FluidData2D& particles);
+	void UpdateBoundaryParticleInstanceBuffers(const BoundaryData2D& particles);
 
 	inline unsigned int GetFrameBufferTextureId() { return m_ResolveFbo.GetColorTexture().GetId(); };
 	void OnGuiViewportSizeChanged();
-	void DrawFluidParticles(const FluidData& particles);
-	void DrawBoundaryParticles(const BoundaryData& boundaryParticles);
-	void DrawForceArrows(const FluidData& particles);
+	void DrawFluidParticles(const FluidData2D& particles);
+	void DrawBoundaryParticles(const BoundaryData2D& boundaryParticles);
+	void DrawForceArrows(const FluidData2D& particles);
 	void DrawKernelRadiusFallOff(glm::vec2 position);
 	void DrawKernelRadiusOutline(glm::vec2 position);
-	void DrawBoundingBox(BoundingBox box);
+	void DrawBoundingBox(BoundingBox2D box);
 
 private:
 	ShaderProgram& selectFluidParticleShader();
 	void setFluidParticleShaderUniforms(ShaderProgram& shader);
 	float getAspectRatio();
-	float getMaxForceLength(const FluidData& particles);
+	float getMaxForceLength(const FluidData2D& particles);
 
 private:
-	std::shared_ptr<SceneData> m_SceneData;
+	std::shared_ptr<SceneData2D> m_SceneData;
 
 	bool m_FirstCall = true;
 

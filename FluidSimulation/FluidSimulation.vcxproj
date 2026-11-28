@@ -90,13 +90,13 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\app\Physics\PhysicsSolver.cpp" />
+    <ClCompile Include="src\app\Physics\PhysicsSolver2D.cpp" />
     <ClCompile Include="src\app\Layers\EditorLayer.cpp" />
-    <ClCompile Include="src\app\Data\PhysicsData.cpp" />
-    <ClCompile Include="src\app\Layers\PhysicsLayer.cpp" />
-    <ClCompile Include="src\app\Layers\RenderLayer.cpp" />
+    <ClCompile Include="src\app\Data\PhysicsData2D.cpp" />
+    <ClCompile Include="src\app\Layers\PhysicsLayer2D.cpp" />
+    <ClCompile Include="src\app\Layers\RenderLayer2D.cpp" />
     <ClCompile Include="src\app\Application.cpp" />
-    <ClCompile Include="src\app\Data\SceneData.cpp" />
+    <ClCompile Include="src\app\Data\SceneData2D.cpp" />
     <ClCompile Include="src\core\abstraction\UniformBuffer.cpp" />
     <ClCompile Include="src\Main.cpp" />
     <ClCompile Include="src\core\abstraction\CubeMap.cpp" />
@@ -124,15 +124,15 @@
     <ClCompile Include="src\app\Window.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\app\Data\BoundingBox.h" />
-    <ClInclude Include="src\app\Data\ParameterData.h" />
-    <ClInclude Include="src\app\Data\ParticleData.h" />
-    <ClInclude Include="src\app\Physics\PhysicsSolver.h" />
-    <ClInclude Include="src\app\Data\PhysicsData.h" />
-    <ClInclude Include="src\app\Layers\PhysicsLayer.h" />
-    <ClInclude Include="src\app\Data\SceneData.h" />
+    <ClInclude Include="src\app\Data\BoundingBox2D.h" />
+    <ClInclude Include="src\app\Data\ParameterData2D.h" />
+    <ClInclude Include="src\app\Data\ParticleData2D.h" />
+    <ClInclude Include="src\app\Physics\PhysicsSolver2D.h" />
+    <ClInclude Include="src\app\Data\PhysicsData2D.h" />
+    <ClInclude Include="src\app\Layers\PhysicsLayer2D.h" />
+    <ClInclude Include="src\app\Data\SceneData2D.h" />
     <ClInclude Include="src\app\Layers\EditorLayer.h" />
-    <ClInclude Include="src\app\Layers\RenderLayer.h" />
+    <ClInclude Include="src\app\Layers\RenderLayer2D.h" />
     <ClInclude Include="src\core\abstraction\UniformBuffer.h" />
     <ClInclude Include="src\core\Layer.h" />
     <ClInclude Include="src\app\Application.h" />

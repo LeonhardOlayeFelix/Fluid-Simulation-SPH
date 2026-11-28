@@ -5,16 +5,16 @@
 #include <memory>
 
 #include "../../core/Layer.h"
-#include "../Data/SceneData.h"
-#include "RenderLayer.h"
+#include "../Data/SceneData2D.h"
+#include "RenderLayer2D.h"
 
 class EditorLayer : public Layer
 {
 private:
-	std::shared_ptr<SceneData> m_SceneData;
+	std::shared_ptr<SceneData2D> m_SceneData;
 
 public:
-	EditorLayer(std::shared_ptr<SceneData> sceneData);
+	EditorLayer(std::shared_ptr<SceneData2D> sceneData);
 
 	virtual ~EditorLayer() override;
 

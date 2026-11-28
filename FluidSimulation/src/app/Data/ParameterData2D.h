@@ -2,14 +2,14 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include "BoundingBox.h"
+#include "BoundingBox2D.h"
 
-struct BoundaryParameters {
-	BoundingBox ParticleDomain{glm::vec2(0, 0), glm::vec2(300, 300)};
+struct BoundaryParameters2D {
+	BoundingBox2D ParticleDomain{glm::vec2(0, 0), glm::vec2(300, 300)};
 	bool Stale = false;
 };
 
-struct FluidParameters {
+struct FluidParameters2D {
 	bool SimulationRunning = false;
 	bool InfluencedByBoundaryParticles = true;
 	bool InfluencedByGravity = true;

@@ -6,10 +6,10 @@
 #include <memory>
 
 #include "Window.h"
-#include "Layers/RenderLayer.h"
 #include "Layers/EditorLayer.h"
-#include "Layers/PhysicsLayer.h"
-#include "Data/SceneData.h"
+#include "Layers/RenderLayer2D.h"
+#include "Layers/PhysicsLayer2D.h"
+#include "Data/SceneData2D.h"
 
 struct ApplicationSpec {
 	std::string Title;
@@ -35,9 +35,9 @@ private:
 	ApplicationSpec m_AppSpec;
 	std::shared_ptr<Window> m_Window;
 
-	std::shared_ptr<SceneData> m_SceneData;
-	std::shared_ptr<PhysicsLayer> m_PhysicsLayer;
-	std::shared_ptr<RenderLayer> m_RenderLayer;
+	std::shared_ptr<SceneData2D> m_SceneData;
+	std::shared_ptr<PhysicsLayer2D> m_PhysicsLayer;
+	std::shared_ptr<RenderLayer2D> m_RenderLayer;
 	std::shared_ptr<EditorLayer> m_EditorLayer;
 
 	void initLogger();
