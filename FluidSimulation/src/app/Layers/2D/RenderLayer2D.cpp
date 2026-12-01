@@ -55,8 +55,10 @@ RenderLayer2D::RenderLayer2D(std::shared_ptr<SceneData2D> sceneData) : m_SceneDa
     m_KernelRadiusFallOffShader =   ShaderProgram("resources/shaders/2D/KernelRadiusFallOffShader.shader");
     m_KernelRadiusOutlineShader =   ShaderProgram("resources/shaders/2D/KernelRadiusOutlineShader.shader");
     m_BoundingBoxOutlineShader =    ShaderProgram("resources/shaders/2D/BoundingBoxOutlineShader.shader");
-
     m_ArrowShader = ShaderProgram("resources/shaders/2D/ArrowShader.shader");
+
+    m_TestingShader = ShaderProgram("resources/shaders/2D/TestingShader.shader");
+    m_ComputeShader = ShaderProgram("resources/shaders/2D/ComputeShader.shader");
 
     m_MatricesUbo = UniformBuffer(sizeof(glm::mat4));
     m_MatricesUbo.BindToPoint(0);
@@ -67,8 +69,19 @@ RenderLayer2D::RenderLayer2D(std::shared_ptr<SceneData2D> sceneData) : m_SceneDa
     m_RenderFbo.AddAttachment(AttachmentTarget::Color, AttachmentStorage::Texture);
     m_RenderFbo.AddAttachment(AttachmentTarget::DepthStencil, AttachmentStorage::RenderBuffer);
 
+    m_RenderFbo2 = FrameBuffer(Viewport.width(), Viewport.height(), 6);
+    m_RenderFbo2.AddAttachment(AttachmentTarget::Color, AttachmentStorage::Texture);
+    m_RenderFbo2.AddAttachment(AttachmentTarget::DepthStencil, AttachmentStorage::RenderBuffer);
+
     m_ResolveFbo = FrameBuffer(Viewport.width(), Viewport.height());
     m_ResolveFbo.AddAttachment(AttachmentTarget::Color, AttachmentStorage::Texture);
+
+    m_ResolveFbo2 = FrameBuffer(Viewport.width(), Viewport.height());
+    m_ResolveFbo2.AddAttachment(AttachmentTarget::Color, AttachmentStorage::Texture);
+
+    m_Texture1 = Texture::CreateEmpty(512, 512, GL_RGBA32F);
+    m_Texture1.BindImageTexture(0, GL_READ_WRITE, GL_RGBA32F, 0);
+
 }
 
 RenderLayer2D::~RenderLayer2D()
@@ -118,9 +131,26 @@ void RenderLayer2D::OnRender()
         DrawBoundaryParticles(boundaryData);
     }
 
+    EndFrame();
+
+    m_RenderFbo2.Bind();
+    RenderCommand::Clear();
+
+    m_ComputeShader.DispatchCompute(m_Texture1.GetWidth(), m_Texture1.GetHeight(), 1);
+
+    RenderCommand::PlaceMemoryBarrier(GL_ALL_BARRIER_BITS);
+
+    m_Texture1.Bind(0);
+
+    m_TestingShader.SetUniformMat4f("u_Model", m_SceneData->Viewport.GetCopyScaledAboutCentre(0.6).ndcTransform());
+    m_TestingShader.SetUniform1i("u_Tex", 0);
+    RenderCommand::DrawElements(m_QuadVao, m_TestingShader);
+
+    m_RenderFbo2.Blit(m_ResolveFbo2);
+    m_RenderFbo2.Unbind();
+
     WriteSceneData();
 
-    EndFrame();
 }
 
 void RenderLayer2D::DrawKernelRadiusFallOff(glm::vec2 position)
@@ -197,6 +227,8 @@ void RenderLayer2D::EndFrame()
 void RenderLayer2D::WriteSceneData()
 {
     m_SceneData->FramebufferTextureId = m_ResolveFbo.GetColorTexture().GetId();
+    m_SceneData->FramebufferTextureId2 = m_ResolveFbo2.GetColorTexture().GetId();
+
 }
 
 void RenderLayer2D::ReadSceneData()
@@ -309,7 +341,9 @@ void RenderLayer2D::OnGuiViewportSizeChanged()
 
     glViewport(0, 0, width, height);
     m_RenderFbo.Resize(width, height);
+    m_RenderFbo2.Resize(width, height);
     m_ResolveFbo.Resize(width, height);
+    m_ResolveFbo2.Resize(width, height);
 
     glm::mat4 newProjectionMatrix = glm::ortho(viewportDomain.xmin(), viewportDomain.xmax(), viewportDomain.ymin(), viewportDomain.ymax(), -1.0f, 1.0f);
     m_MatricesUbo.SetData(glm::value_ptr(newProjectionMatrix), sizeof(glm::mat4), 0);

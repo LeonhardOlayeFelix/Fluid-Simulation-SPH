@@ -25,6 +25,12 @@ void Texture::Bind(unsigned int slot) const
     glBindTextureUnit(slot, m_RendererId);
 }
 
+void Texture::BindImageTexture(unsigned int unit, GLenum access, GLenum format, int level) const
+{
+    glBindImageTexture(unit, m_RendererId, level, GL_FALSE, 0, access, format);
+}
+
+
 void Texture::Unbind() const
 {
     glBindTexture(GL_TEXTURE_2D, 0);
@@ -36,24 +42,6 @@ Texture Texture::CreateEmpty(int width, int height, GLenum internalFormat, int s
     tex.m_Width = width;
     tex.m_Height = height;
     tex.m_LocalBuffer = nullptr;
-
-    GLenum format, type;
-    switch (internalFormat)
-    {
-    case GL_DEPTH_COMPONENT24:
-    case GL_DEPTH_COMPONENT32F:
-        format = GL_DEPTH_COMPONENT;
-        type = GL_FLOAT;
-        break;
-    case GL_DEPTH24_STENCIL8:
-        format = GL_DEPTH_STENCIL;
-        type = GL_UNSIGNED_INT_24_8;
-        break;
-    default:
-        format = GL_RGBA;
-        type = GL_UNSIGNED_BYTE;
-        break;
-    }
 
     if (samples > 1)
     {

@@ -21,6 +21,7 @@ public:
 	virtual void OnUpdate(double ts) override;
 	virtual void  OnRender() override;
 	void  DrawViewport();
+	void DrawViewportImage(unsigned int textureId);
 	void  DrawControlsPanels();
 	void  DrawSimulationControlsControlPanel();
 	void  DrawVisualisationControlPanel();

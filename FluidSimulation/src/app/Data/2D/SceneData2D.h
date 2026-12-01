@@ -34,6 +34,7 @@ struct SceneData2D
 	int SpecimenIndex = 0;
 
 	unsigned int FramebufferTextureId{};
+	unsigned int FramebufferTextureId2{};
 
 	float VMax = 100;
 

@@ -74,13 +74,13 @@ ShaderProgramSource ShaderProgram::ParseShaderProgram(const std::string& filepat
     std::ifstream stream(filepath);
 
     enum class ShaderType {
-        NONE = -1, VERTEX = 0, FRAGMENT = 1, GEOMETRY = 2
+        NONE = -1, VERTEX = 0, FRAGMENT = 1, GEOMETRY = 2, COMPUTE = 3
     };
 
     ShaderType type = ShaderType::NONE;
 
     std::string line;
-    std::stringstream ss[3];
+    std::stringstream ss[4];
 
     while (getline(stream, line)) {
         if (line.find("#shader") != std::string::npos) {
@@ -91,12 +91,14 @@ ShaderProgramSource ShaderProgram::ParseShaderProgram(const std::string& filepat
                 type = ShaderType::FRAGMENT;
             else if (line.find("geometry") != std::string::npos)
                 type = ShaderType::GEOMETRY;
+            else if (line.find("compute") != std::string::npos)
+                type = ShaderType::COMPUTE;
         }
-        else {
+        else if (type != ShaderType::NONE) {
             ss[(int)type] << line << "\n";
         }
     }
-    return { ss[0].str(), ss[1].str(), ss[2].str() };
+    return { ss[0].str(), ss[1].str(), ss[2].str(), ss[3].str()};
 
 }
 
@@ -104,19 +106,38 @@ unsigned int ShaderProgram::CreateShaderProgram(const ShaderProgramSource& sourc
 {
     unsigned int program = glCreateProgram();
 
-    unsigned int vs = AttachShaderToProgram(program, source.VertexSource, GL_VERTEX_SHADER);
-    unsigned int fs = AttachShaderToProgram(program, source.FragmentSource, GL_FRAGMENT_SHADER);
-    unsigned int gs = 0;
-    if (!source.GeometrySource.empty()) {
-        gs = AttachShaderToProgram(program, source.GeometrySource, GL_GEOMETRY_SHADER);
+    std::vector<unsigned int> shaders;
+
+    if (!source.ComputeSource.empty()) 
+    {
+        shaders.push_back(AttachShaderToProgram(program, source.ComputeSource, GL_COMPUTE_SHADER));
+    }
+    else 
+    {
+        shaders.push_back(AttachShaderToProgram(program, source.VertexSource, GL_VERTEX_SHADER));
+        shaders.push_back(AttachShaderToProgram(program, source.FragmentSource, GL_FRAGMENT_SHADER));
+        if (!source.GeometrySource.empty())
+            shaders.push_back(AttachShaderToProgram(program, source.GeometrySource, GL_GEOMETRY_SHADER));
     }
 
     glLinkProgram(program);
+
+    int linked;
+    glGetProgramiv(program, GL_LINK_STATUS, &linked);
+    if (linked == GL_FALSE) {
+        int length;
+        glGetProgramiv(program, GL_INFO_LOG_LENGTH, &length);
+        std::string message(length, '\0');
+        glGetProgramInfoLog(program, length, &length, message.data());
+        SPHERROR("Failed to link shader program '" + m_FilePath + "':\n" + message);
+    }
+
+
+
     glValidateProgram(program);
 
-    glDeleteShader(vs);
-    glDeleteShader(fs);
-    if (gs != 0) glDeleteShader(gs);
+    for (unsigned int shader : shaders)
+        if (shader != 0) glDeleteShader(shader);
 
     return program;
 }
@@ -147,15 +168,24 @@ unsigned int ShaderProgram::CompileShader(unsigned int type, const std::string& 
 
         glGetShaderInfoLog(shader, length, &length, message);
 
-        SPHERROR(std::string("Failed to compile ")
-            + (type == GL_VERTEX_SHADER ? "vertex" : type == GL_FRAGMENT_SHADER ? "fragment" : "geometry")
-            + " shader:\n" + message);
+        const char* typeName =
+            type == GL_VERTEX_SHADER ? "vertex" :
+            type == GL_FRAGMENT_SHADER ? "fragment" :
+            type == GL_GEOMETRY_SHADER ? "geometry" : "compute";
+
+        SPHERROR(std::string("Failed to compile ") + typeName + " shader:\n" + message);
 
         glDeleteShader(shader);
         return 0;
     }
 
     return shader;
+}
+
+void ShaderProgram::DispatchCompute(unsigned int groupsX, unsigned int groupsY, unsigned int groupsZ) const
+{
+    Bind();
+    glDispatchCompute(groupsX, groupsY, groupsZ);
 }
 
 int ShaderProgram::GetUniformLocation(const std::string& name)

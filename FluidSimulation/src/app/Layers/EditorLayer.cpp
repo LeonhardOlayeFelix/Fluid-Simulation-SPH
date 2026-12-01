@@ -37,6 +37,28 @@ void EditorLayer::DrawViewport()
 {
     ImGui::Begin("Viewport");
 
+    if (ImGui::BeginTabBar("ViewportTabs"))
+    {
+        if (ImGui::BeginTabItem("2D"))
+        {
+            DrawViewportImage(m_SceneData->FramebufferTextureId);
+            ImGui::EndTabItem();
+        }
+
+        if (ImGui::BeginTabItem("2D (Compute)"))
+        {
+            DrawViewportImage(m_SceneData->FramebufferTextureId2);
+            ImGui::EndTabItem();
+        }
+
+        ImGui::EndTabBar();
+    }
+
+    ImGui::End();
+}
+
+void EditorLayer::DrawViewportImage(unsigned int textureId)
+{
     auto oldSize = m_SceneData->Viewport.size();
     auto currSize = ImGui::GetContentRegionAvail();
     if (currSize.x != oldSize.x || currSize.y != oldSize.y) {
@@ -44,9 +66,7 @@ void EditorLayer::DrawViewport()
         m_SceneData->ImGuiViewportSizeChanged = true;
     }
 
-    ImGui::Image(reinterpret_cast<void*>(m_SceneData->FramebufferTextureId), currSize, ImVec2(0, 1), ImVec2(1, 0));
-
-    ImGui::End();
+    ImGui::Image(reinterpret_cast<void*>((intptr_t)textureId), currSize, ImVec2(0, 1), ImVec2(1, 0));
 }
 
 void EditorLayer::DrawControlsPanels()

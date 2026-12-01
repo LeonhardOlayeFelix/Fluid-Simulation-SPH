@@ -37,6 +37,11 @@ void RenderCommand::DrawArrayInstanced(const VertexArray & vao, const ShaderProg
 	glDrawArraysInstanced(GL_TRIANGLES, 0, vao.GetVertexBufferSize() / vao.GetStride(), nInstances);
 }
 
+void RenderCommand::PlaceMemoryBarrier(unsigned int barriers)
+{
+	glMemoryBarrier(barriers);
+}
+
 void RenderCommand::Clear()
 {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);

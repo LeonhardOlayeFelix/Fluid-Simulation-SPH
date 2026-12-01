@@ -72,7 +72,10 @@ private:
 	IndexBuffer m_ArrowIbo;
 
 	FrameBuffer m_RenderFbo;
+	FrameBuffer m_RenderFbo2;
+
 	FrameBuffer m_ResolveFbo;
+	FrameBuffer m_ResolveFbo2;
 
 	//particle shaders
 	ShaderProgram m_PlainParticleShader;
@@ -85,6 +88,12 @@ private:
 	ShaderProgram m_KernelRadiusOutlineShader;
 	ShaderProgram m_BoundingBoxOutlineShader;
 	ShaderProgram m_ArrowShader;
+
+	ShaderProgram m_ComputeShader;
+	ShaderProgram m_TestingShader;
+
+	Texture m_Texture1;
+
 
 	UniformBuffer m_MatricesUbo;
 

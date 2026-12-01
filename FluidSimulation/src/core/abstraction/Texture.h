@@ -18,6 +18,7 @@ public:
 
 	void Bind(unsigned int slot = 0) const;
 	void Unbind() const;
+	void BindImageTexture(unsigned int unit, GLenum access, GLenum format, int level = 0) const;
 	static Texture CreateEmpty(int width, int height, GLenum internalFormat, int samples = 1);
 
 	~Texture();

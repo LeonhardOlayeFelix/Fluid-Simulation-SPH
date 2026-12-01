@@ -12,6 +12,7 @@ struct ShaderProgramSource {
 	std::string VertexSource;
 	std::string FragmentSource;
 	std::string GeometrySource;
+	std::string ComputeSource;
 };
 
 class ShaderProgram
@@ -28,6 +29,7 @@ public:
 	void Bind() const;
 	void Unbind() const;
 
+
 	void SetUniform4f(const std::string& name, const glm::vec4& vec);
 	void SetUniform4f(const std::string& name, float v0, float v1, float v2, float v3);
 	void SetUniform3f(const std::string& name, const glm::vec3& vec);
@@ -40,6 +42,7 @@ public:
 	void SetUniformMat3f(const std::string& name, const glm::mat3& matrix);
 	void SetUniform1fv(const std::string& name, int count, const float* values);
 	void SetUniformBlockBinding(const std::string& name, int bindingPoint);
+	void DispatchCompute(unsigned int groupsX, unsigned int groupsY, unsigned int groupsZ) const;
 
 	~ShaderProgram();
 	ShaderProgram(const ShaderProgram& other) = delete;
