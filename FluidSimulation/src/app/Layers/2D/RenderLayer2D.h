@@ -28,18 +28,17 @@ public:
 
 	inline unsigned int GetFrameBufferTextureId() { return m_ResolveFbo.GetColorTexture().GetId(); };
 	void OnGuiViewportSizeChanged();
-	void DrawFluidParticles(const FluidData2D& particles);
+	void DrawFluidParticles();
 	void DrawBoundaryParticles(const BoundaryData2D& boundaryParticles);
-	void DrawForceArrows(const FluidData2D& particles);
-	void DrawKernelRadiusFallOff(glm::vec2 position);
-	void DrawKernelRadiusOutline(glm::vec2 position);
+	void DrawForceArrows();
+	void DrawKernelRadiusFallOff(int specimenIndex);
+	void DrawKernelRadiusOutline(int specimenIndex);
 	void DrawBoundingBox(BoundingBox2D box);
 
 private:
 	ShaderProgram& selectFluidParticleShader();
 	void setFluidParticleShaderUniforms(ShaderProgram& shader);
 	float getAspectRatio();
-	float getMaxForceLength(const FluidData2D& particles);
 
 private:
 	std::shared_ptr<SceneData2D> m_SceneData;

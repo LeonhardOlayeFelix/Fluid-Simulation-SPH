@@ -89,15 +89,15 @@ void RenderLayer2D::OnRender()
     {
 
         if (m_SceneData->ShowKernelRadius && m_SceneData->FluidParticleShader == FluidParticleShaderTypes::SpecimenShader)
-            DrawKernelRadiusFallOff(fluidData.Positions[m_SceneData->SpecimenIndex]);
+            DrawKernelRadiusFallOff(m_SceneData->SpecimenIndex);
 
-        DrawFluidParticles(fluidData);
+        DrawFluidParticles();
 
         if (m_SceneData->ShowKernelRadius && m_SceneData->FluidParticleShader == FluidParticleShaderTypes::SpecimenShader)
-            DrawKernelRadiusOutline(fluidData.Positions[m_SceneData->SpecimenIndex]);
+            DrawKernelRadiusOutline(m_SceneData->SpecimenIndex);
 
         if (m_SceneData->ShowForceArrow)
-            DrawForceArrows(fluidData);
+            DrawForceArrows();
     }
 
     if (m_SceneData->ShowParticleDomain) 
@@ -131,22 +131,18 @@ void RenderLayer2D::OnRender()
 
 }
 
-void RenderLayer2D::DrawKernelRadiusFallOff(glm::vec2 position)
+void RenderLayer2D::DrawKernelRadiusFallOff(int specimenIndex)
 {
-    float h = m_SceneData->PhysicsData->FluidParameters.SmoothingRadius;
-
-    glm::mat4 model = glm::scale(glm::translate(glm::mat4(1.0f), { position.x, position.y, 0 }), glm::vec3(h, h, 1.0f));
-    m_KernelRadiusFallOffShader.SetUniformMat4f("u_Model", model);
+    m_KernelRadiusFallOffShader.SetUniform1i("u_SpecimenIndex", specimenIndex);
+    m_KernelRadiusFallOffShader.SetUniform1i("u_H", m_SceneData->PhysicsData->FluidParameters.SmoothingRadius);
 
     RenderCommand::DrawElements(m_QuadVao, m_KernelRadiusFallOffShader);
 }
 
-void RenderLayer2D::DrawKernelRadiusOutline(glm::vec2 position)
+void RenderLayer2D::DrawKernelRadiusOutline(int specimenIndex)
 {
-    float h = m_SceneData->PhysicsData->FluidParameters.SmoothingRadius;
-
-    glm::mat4 model = glm::scale(glm::translate(glm::mat4(1.0f), { position.x, position.y, 0 }), glm::vec3(h, h, 1.0f));
-    m_KernelRadiusOutlineShader.SetUniformMat4f("u_Model", model);
+    m_KernelRadiusOutlineShader.SetUniform1i("u_SpecimenIndex", specimenIndex);
+    m_KernelRadiusOutlineShader.SetUniform1i("u_H", m_SceneData->PhysicsData->FluidParameters.SmoothingRadius);
 
     RenderCommand::DrawElements(m_QuadVao, m_KernelRadiusOutlineShader);
 }
@@ -163,18 +159,21 @@ void RenderLayer2D::DrawBoundingBox(BoundingBox2D box)
 
 }
 
-void RenderLayer2D::DrawForceArrows(const FluidData2D& fluidData)
+void RenderLayer2D::DrawForceArrows()
 {
+    const FluidData2D& fluidData = m_SceneData->PhysicsData->FluidData;
+
     m_ArrowShader.SetUniform1f("u_ArrowLengthMax", m_SceneData->ArrowLengthMax);
     m_ArrowShader.SetUniform1f("u_ArrowWidth", m_SceneData->ArrowWidth);
-    m_ArrowShader.SetUniform1f("u_MaxForceSize", getMaxForceLength(fluidData));
     m_ArrowShader.SetUniform1i("u_NegateDirection", m_SceneData->FlipForceArrow);
     
     RenderCommand::DrawElementsInstanced(m_ArrowVao, m_ArrowShader, fluidData.size());
 }
 
-void RenderLayer2D::DrawFluidParticles(const FluidData2D& fluidData)
+void RenderLayer2D::DrawFluidParticles()
 {
+    const FluidData2D& fluidData = m_SceneData->PhysicsData->FluidData;
+
     ShaderProgram& shader = selectFluidParticleShader();
 
     setFluidParticleShaderUniforms(shader);
@@ -219,11 +218,19 @@ void RenderLayer2D::BindGPUBuffers()
     const GPUSSBOIDs& ids = m_SceneData->PhysicsData->GPUSSBOIds;
 
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::Positions, ids.PositionsID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::PredictedPositions, ids.PredictedPositionsID);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::Velocities, ids.VelocitiesID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::PredictedVelocities, ids.PredictedVelocitiesID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::Accelerations, ids.AccelerationsID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::PressureForceDensities, ids.PressureForceDensitiesID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::ViscousForceDensities, ids.ViscousForceDensitiesID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::SurfaceTensionForceDensities, ids.SurfaceTensionForceDensitiesID);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::ColorFieldGradients, ids.ColorFieldGradientsID);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::ResultantForceDensities, ids.ResultantForceDensitiesID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::Densities, ids.DensitiesID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::Pressures, ids.PressuresID);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::BoundaryPositions, ids.BoundaryPositionsID);
-
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::Statistics, ids.StatisticsID);
 }
 
 ShaderProgram& RenderLayer2D::selectFluidParticleShader()
@@ -261,7 +268,6 @@ void RenderLayer2D::setFluidParticleShaderUniforms(ShaderProgram& shader)
         shader.SetUniform3f("u_ParticleColor", m_SceneData->PlainParticleColor);
         shader.SetUniform3f("u_SpecimenColor", m_SceneData->SpecimenParticleColor);
         shader.SetUniform3f("u_NeighborColor", m_SceneData->SpecimenNeighborColor);
-        shader.SetUniform2f("u_SpecimenPosition", fluidData.Positions[specimenIndex]);
 
         shader.SetUniform1f("u_SmoothingRadiusSquared", fluidParameters.SmoothingRadius * fluidParameters.SmoothingRadius);
         shader.SetUniform1f("u_SpecimenBallRadius", fluidParameters.ParticleSpacing / 2);
@@ -285,17 +291,6 @@ float RenderLayer2D::getAspectRatio()
     BoundingBox2D viewport = m_SceneData->Viewport;
 
     return viewport.width() / viewport.height();
-}
-
-float RenderLayer2D::getMaxForceLength(const FluidData2D& fluidData)
-{
-    float max = 0;
-
-    for (int i = 0; i < fluidData.size(); i++) {
-        max = std::max(max, glm::dot(fluidData.ResultantForceDensities[i], fluidData.ResultantForceDensities[i]));
-    }
-
-    return std::sqrt(max);
 }
 
 void RenderLayer2D::OnGuiViewportSizeChanged()

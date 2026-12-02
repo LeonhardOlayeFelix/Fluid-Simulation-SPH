@@ -39,6 +39,10 @@ layout(std430, binding = 10) readonly buffer DensitiesBuffer
 {
 	float densities[];
 };
+layout(std430, binding = 13) buffer StatisticsBuffer
+{
+	uint maxForceNorm2;
+};
 
 layout(std140, binding = 1) uniform FluidParameters
 {
@@ -89,6 +93,8 @@ void main()
 
 	vec2 velocity = predictedVelocities[i] + dt * acceleration;
 	vec2 position = positions[i] + dt * velocity;
+
+	atomicMax(maxForceNorm2, floatBitsToUint(dot(f_i, f_i)));
 
 	// boundary collision
 	if (position.y - u_FluidParticleRadius <= u_DomainMin.y)

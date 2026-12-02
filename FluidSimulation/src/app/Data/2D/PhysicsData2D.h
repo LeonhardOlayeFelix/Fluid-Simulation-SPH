@@ -18,6 +18,7 @@ enum SSBOBinding : unsigned int {
 	Densities = 10,
 	Pressures = 11,
 	BoundaryPositions = 12,
+	Statistics = 13
 };
 struct GPUSSBOIDs {
 	unsigned int PositionsID{};
@@ -33,6 +34,7 @@ struct GPUSSBOIDs {
 	unsigned int DensitiesID{};
 	unsigned int PressuresID{};
 	unsigned int BoundaryPositionsID{};
+	unsigned int StatisticsID{};
 };
 
 struct PhysicsData2D

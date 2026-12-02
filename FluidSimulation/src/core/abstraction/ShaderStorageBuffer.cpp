@@ -45,11 +45,14 @@ void ShaderStorageBuffer::ReadSubData(size_t offset, void* destination, size_t s
     Unbind();
 }
 
-ShaderStorageBuffer ShaderStorageBuffer::CreateEmpty()
+ShaderStorageBuffer ShaderStorageBuffer::CreateEmpty(size_t size)
 {
     ShaderStorageBuffer ssbo;
     glGenBuffers(1, &ssbo.m_Id);
-    ssbo.m_Size = 0;
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, ssbo.m_Id);
+    glBufferData(GL_SHADER_STORAGE_BUFFER, size, nullptr, GL_DYNAMIC_COPY);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+    ssbo.m_Size = size;
 
     return ssbo;
 }

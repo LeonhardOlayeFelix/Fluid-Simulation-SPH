@@ -28,7 +28,7 @@ public:
 	void UpdateSubData(size_t offset, const void* data, size_t size);
 	void ReadSubData(size_t offset, void* destination, size_t size) const;
 
-	static ShaderStorageBuffer CreateEmpty();
+	static ShaderStorageBuffer CreateEmpty(size_t size = 0);
 
 	~ShaderStorageBuffer();
 	ShaderStorageBuffer(const ShaderStorageBuffer& other) = delete;

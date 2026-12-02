@@ -47,6 +47,7 @@ private:
 	ShaderStorageBuffer m_DensitiesSSBO;
 	ShaderStorageBuffer m_PressuresSSBO;
 	ShaderStorageBuffer m_BoundaryPositionsSSBO;
+	ShaderStorageBuffer m_StatisticsSSBO;
 	ShaderProgram m_PredictedPropertiesComputeShader;
 	ShaderProgram m_DensityAndPressureComputeShader;
 	ShaderProgram m_PressureForceComputeShader;
@@ -77,6 +78,7 @@ private:
 
 	void InitialiseFluidGPUBuffers();
 	void InitialiseBoundaryGPUBuffers();
+	void InitialiseStatisticsGPUBuffers();
 	void BindGPUBuffers();
 	void WriteCPUIntoGPU();
 
@@ -105,6 +107,7 @@ private:
 	static float poly6KernelLaplacian(float r2, float h2, float coeff);
 	static glm::vec2 spikyKernelGradient(glm::vec2 r, float r2, float h, float h2, float coeff);
 	static float viscosityLaplacianKernel2D(float r2, float h, float h2, float coeff);
+	uint32_t getMaxForceNorm2();
 
 
 	template <typename Callback>

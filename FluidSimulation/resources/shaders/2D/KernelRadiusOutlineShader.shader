@@ -9,13 +9,23 @@ layout (std140, binding = 0) uniform Matrices
     mat4 u_Proj;
 };
 
-uniform mat4 u_Model;
+layout(std430, binding = 0) readonly buffer PositionsBuffer
+{
+    vec2 positions[];
+};
+
+uniform int u_SpecimenIndex;
+uniform int u_H;
 
 out vec3 v_Position;
 
 void main()
 {
-	gl_Position = u_Proj * u_Model * vec4(a_Position, 1.0f);
+	vec2 position = positions[u_SpecimenIndex];
+
+
+
+	gl_Position = u_Proj * vec4(a_Position * vec3(u_H, u_H, 1.0) + vec3(position.x, position.y, 0.0), 1.0f);
 	v_Position = a_Position;
 }
 

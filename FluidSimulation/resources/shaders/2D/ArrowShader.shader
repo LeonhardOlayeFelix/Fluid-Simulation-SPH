@@ -19,8 +19,12 @@ layout (std140, binding = 0) uniform Matrices
     mat4 u_Proj;
 };
 
+layout(std430, binding = 13) readonly buffer StatisticsBuffer
+{
+	uint maxForceNorm2;
+};
+
 uniform float u_ArrowLengthMax;
-uniform float u_MaxForceSize;
 uniform float u_ArrowWidth;
 uniform bool u_NegateDirection;
 
@@ -35,7 +39,9 @@ void main()
 		return;
 	}
 
-	float length = u_ArrowLengthMax * length(gradient) / u_MaxForceSize;
+	float maxForceSize = sqrt(uintBitsToFloat(maxForceNorm2));
+
+	float length = u_ArrowLengthMax * length(gradient) / maxForceSize;
 
 	vec3 scale = vec3(length / 2, u_ArrowWidth / 2, 0);
 
