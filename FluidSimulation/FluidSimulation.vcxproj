@@ -90,6 +90,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\core\abstraction\ShaderStorageBuffer.cpp" />
     <ClCompile Include="src\app\Physics\2D\PhysicsSolver2D.cpp" />
     <ClCompile Include="src\app\Layers\EditorLayer.cpp" />
     <ClCompile Include="src\app\Data\2D\PhysicsData2D.cpp" />
@@ -124,6 +125,7 @@
     <ClCompile Include="src\app\Window.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\core\abstraction\ShaderStorageBuffer.h" />
     <ClInclude Include="src\app\Data\2D\BoundingBox2D.h" />
     <ClInclude Include="src\app\Data\2D\ParameterData2D.h" />
     <ClInclude Include="src\app\Data\2D\ParticleData2D.h" />

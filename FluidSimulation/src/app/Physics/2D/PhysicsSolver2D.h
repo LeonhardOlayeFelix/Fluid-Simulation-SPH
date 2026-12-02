@@ -10,6 +10,8 @@
 #include "../../Data/2D/ParameterData2D.h"
 #include "../../Data/2D/PhysicsData2D.h"
 
+#include "../../../core/abstraction/includes.h"
+
 struct GammaTemplate {
 	std::vector<glm::vec2> FluidPositions;
 	std::vector<glm::vec2> BoundaryPositions;
@@ -17,6 +19,9 @@ struct GammaTemplate {
 };
 
 class PhysicsSolver2D {
+
+
+
 public:
 
 	inline static float MetersGravity = -9.81;
@@ -27,12 +32,27 @@ public:
 	inline static float BoundaryParticleRadius = 3;
 	inline static constexpr float PI = 3.141592;
 
+private:
+	ShaderStorageBuffer m_PositionsSSBO;
+	ShaderStorageBuffer m_PredictedPositionsSSBO;
+	ShaderStorageBuffer m_VelocitiesSSBO;
+	ShaderStorageBuffer m_PredictedVelocitiesSSBO;
+	ShaderStorageBuffer m_AccelerationsSSBO;
+	ShaderStorageBuffer m_PressureForceDensitiesSSBO;
+	ShaderStorageBuffer m_ViscousForceDensitiesSSBO;
+	ShaderStorageBuffer m_SurfaceTensionForceDensitiesSSBO;
+	ShaderStorageBuffer m_ColorFieldGradientsSSBO;
+	ShaderStorageBuffer m_ResultantForceDensitiesSSBO;
+	ShaderStorageBuffer m_DensitiesSSBO;
+	ShaderStorageBuffer m_PressuresSSBO;
+
+public:
 	PhysicsSolver2D(std::shared_ptr<PhysicsData2D> physicsState);
 
 	void Update(double timeStep);
 
 private:
-	std::shared_ptr<PhysicsData2D> m_PhysicsState;
+	std::shared_ptr<PhysicsData2D> m_PhysicsData;
 	std::vector<std::pair<uint32_t, uint32_t>> m_FluidCellEntries;      // (cell key, fluid index) pairs, sorted by key
 	std::vector<uint32_t> m_FluidCellStarts;                            // by cell key: first entry in m_FluidCellEntries, or UINT32_MAX
 	std::vector<std::pair<uint32_t, uint32_t>> m_BoundaryCellEntries;   // (cell key, boundary index) pairs, sorted by key
@@ -43,6 +63,7 @@ private:
 	std::vector<uint32_t> m_FluidNeighborOffsets;						// size N+1: particle i's range is [offsets[i], offsets[i+1])
 	std::vector<uint32_t> m_BoundaryNeighborOffsets;                    // size N+1: particle i's range is [offsets[i], offsets[i+1])
 
+	void InitialiseGPUBuffers();
 
 	void UpdatePredictedProperties(double timeStep);
 	void UpdateSpatialHashGrids();

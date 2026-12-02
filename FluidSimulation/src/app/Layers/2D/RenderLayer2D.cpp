@@ -82,6 +82,8 @@ RenderLayer2D::RenderLayer2D(std::shared_ptr<SceneData2D> sceneData) : m_SceneDa
     m_Texture1 = Texture::CreateEmpty(512, 512, GL_RGBA32F);
     m_Texture1.BindImageTexture(0, GL_READ_WRITE, GL_RGBA32F, 0);
 
+
+
 }
 
 RenderLayer2D::~RenderLayer2D()
@@ -136,6 +138,7 @@ void RenderLayer2D::OnRender()
     m_RenderFbo2.Bind();
     RenderCommand::Clear();
 
+    m_ComputeShader.SetUniform1f("u_Time", glfwGetTime());
     m_ComputeShader.DispatchCompute(m_Texture1.GetWidth(), m_Texture1.GetHeight(), 1);
 
     RenderCommand::PlaceMemoryBarrier(GL_ALL_BARRIER_BITS);

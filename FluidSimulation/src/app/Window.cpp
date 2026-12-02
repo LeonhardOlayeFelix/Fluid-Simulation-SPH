@@ -15,6 +15,7 @@ void Window::Create()
 
     m_Handle = glfwCreateWindow(m_WinSpec.Width, m_WinSpec.Height, "Fluid Simulation", NULL, NULL);
 
+
     if (m_Handle == NULL) {
         SPHCRITICAL("Failed to create window (GLFW)");
         glfwTerminate();
@@ -22,6 +23,8 @@ void Window::Create()
     }
 
     glfwMakeContextCurrent(m_Handle);
+    //glfwSwapInterval(0);
+
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
         SPHCRITICAL("Failed to initialise GLAD");;

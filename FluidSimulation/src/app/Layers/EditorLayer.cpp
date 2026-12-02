@@ -98,6 +98,9 @@ void EditorLayer::DrawSimulationControlsControlPanel()
         {
             m_SceneData->InGridFormation = true;
             state.OrganiseFluidParticles(fluidParameters.FluidParticleCount, fluidParameters.ParticleSpacing);
+
+            if (fluidParameters.SimulationRunning)
+                m_SceneData->PhysicsData->ReinitGPUBuffers = true;
         }
     }
 
@@ -151,6 +154,9 @@ void EditorLayer::DrawSimulationControlsControlPanel()
         {
             m_SceneData->InGridFormation = false;
             fluidParameters.SimulationRunning = !fluidParameters.SimulationRunning;
+
+            if (fluidParameters.SimulationRunning)
+                m_SceneData->PhysicsData->ReinitGPUBuffers = true;
         }
     }
 
