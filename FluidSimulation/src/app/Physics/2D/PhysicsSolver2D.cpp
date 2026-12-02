@@ -14,24 +14,29 @@ PhysicsSolver2D::PhysicsSolver2D(std::shared_ptr<PhysicsData2D> physicsState) : 
 
 void PhysicsSolver2D::Update(double timeStep)
 {
-	if (m_PhysicsData->ReinitGPUBuffers) 
+	if (m_PhysicsData->ReinitGPUBuffers)
+	{
 		InitialiseFluidGPUBuffers();
+		m_PhysicsData->ReinitGPUBuffers = false;
+	}
 
-	if (m_PhysicsData->BoundaryParameters.Stale) 
+	if (m_PhysicsData->BoundaryParameters.Stale)
 		InitialiseBoundaryGPUBuffers();
 
-	WriteCPUIntoGPU();
+	bool running = m_PhysicsData->FluidParameters.SimulationRunning && m_PhysicsData->FluidData.size() > 0;
 
-	m_PhysicsData->ReinitGPUBuffers = false;
+	if (running)
+	{
+		if (m_PhysicsData->UseComputeShader)
+			UpdateGPU(timeStep);
+		else
+			UpdateCPU(timeStep);
 
-	if (!m_PhysicsData->FluidParameters.SimulationRunning || m_PhysicsData->FluidData.size() == 0) return;
+		m_PhysicsData->BoundaryParameters.Stale = false;
+	}
 
-	if (m_PhysicsData->UseComputeShader)
-		UpdateGPU(timeStep);
-	else
-		UpdateCPU(timeStep);
-
-	m_PhysicsData->BoundaryParameters.Stale = false;
+	if (!m_PhysicsData->UseComputeShader)
+		WriteCPUIntoGPU();
 }
 
 void PhysicsSolver2D::UpdateGPU(double timeStep)
@@ -104,7 +109,6 @@ void PhysicsSolver2D::InitialiseBoundaryGPUBuffers()
 	m_BoundaryPositionsSSBO = ShaderStorageBuffer(m_PhysicsData->BoundaryData.Positions);
 
 	m_PhysicsData->GPUSSBOIds.BoundaryPositionsID = m_BoundaryPositionsSSBO.GetId();
-
 }
 
 void PhysicsSolver2D::BindGPUBuffers()
