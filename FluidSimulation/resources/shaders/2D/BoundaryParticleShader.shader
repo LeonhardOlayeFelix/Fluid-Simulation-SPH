@@ -3,8 +3,10 @@
 
 layout(location = 0) in vec3 a_Position;
 
-// Instanced attribute
-layout(location = 1) in vec3 a_Translation;
+layout(std430, binding = 12) readonly buffer BoundaryPositionsBuffer
+{
+	vec2 boundaryPositions[];
+};
 
 layout (std140, binding = 0) uniform Matrices
 {
@@ -18,7 +20,7 @@ out vec2 v_Local;   // position within the particle, -1..1
 void main()
 {
 	v_Local = a_Position.xy;
-	gl_Position = u_Proj * vec4(u_BallRadius * a_Position + a_Translation, 1.0);
+	gl_Position = u_Proj * vec4(u_BallRadius * a_Position.xy + boundaryPositions[gl_InstanceID], 0.0, 1.0);
 }
 
 #shader fragment

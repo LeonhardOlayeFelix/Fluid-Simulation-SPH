@@ -3,7 +3,10 @@
 
 layout(location = 0) in vec3 a_Position;
 
-layout(location = 1) in vec3 a_Translation;
+layout(std430, binding = 0) readonly buffer PositionsBuffer
+{
+	vec2 positions[];
+};
 
 layout (std140, binding = 0) uniform Matrices
 {
@@ -17,7 +20,7 @@ uniform float u_BallRadius;
 uniform float u_SpecimenBallRadius;
 uniform float u_SmoothingRadiusSquared;
 
-uniform vec3 u_SpecimenPosition;
+uniform vec2 u_SpecimenPosition;
 
 out vec2 v_Local;
 
@@ -29,12 +32,12 @@ void main()
 	v_Local = a_Position.xy;
 	v_IsSpecimen = int(gl_InstanceID == u_SpecimenIndex);
 
-	vec3 d = a_Translation - u_SpecimenPosition; 
+	vec2 d = positions[gl_InstanceID] - u_SpecimenPosition; 
 	v_IsNeighbor = dot(d, d) <= u_SmoothingRadiusSquared ? 1 : 0;
 
 	float radius = v_IsSpecimen == 1 ? u_SpecimenBallRadius : u_BallRadius;
 
-	gl_Position = u_Proj * vec4(radius * a_Position + a_Translation, 1.0);
+	gl_Position = u_Proj * vec4(radius * a_Position.xy + positions[gl_InstanceID], 0.0, 1.0);
 }
 
 #shader fragment

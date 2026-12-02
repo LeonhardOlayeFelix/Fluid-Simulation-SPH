@@ -3,13 +3,19 @@
 
 layout(location = 0) in vec3 a_Position;
 
-// Instanced attributes
-layout(location = 1) in vec3 a_Translation;
-layout(location = 2) in vec3 a_Velocity;
-
 layout (std140, binding = 0) uniform Matrices
 {
 	mat4 u_Proj;
+};
+
+layout(std430, binding = 0) readonly buffer PositionsBuffer
+{
+    vec2 positions[];
+};
+
+layout(std430, binding = 2) readonly buffer VelocitiesBuffer
+{
+    vec2 velocities[];
 };
 
 uniform float u_BallRadius;
@@ -20,9 +26,12 @@ flat out float v_T;    // normalised speed, 0..1
 
 void main()
 {
+	vec2 translation = positions[gl_InstanceID];
+	vec2 velocity    = velocities[gl_InstanceID];
+
 	v_Local = a_Position.xy;
-	v_T = clamp(length(a_Velocity) / u_MaxVelocitySize, 0.0, 1.0);
-	gl_Position = u_Proj * vec4(u_BallRadius * a_Position + a_Translation, 1.0);
+	v_T = clamp(length(velocity) / u_MaxVelocitySize, 0.0, 1.0);
+	gl_Position = u_Proj * vec4(u_BallRadius * a_Position.xy + translation, 0.0, 1.0);
 }
 
 #shader fragment

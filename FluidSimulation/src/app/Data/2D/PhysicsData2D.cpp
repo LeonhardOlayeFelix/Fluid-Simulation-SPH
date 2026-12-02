@@ -22,6 +22,8 @@ void PhysicsData2D::OrganiseFluidParticles(int count, float spacing)
     }
 
     FluidData = std::move(fluidData);
+
+    ReinitGPUBuffers = true;
 }
 
 void PhysicsData2D::OrganiseBoundaryParticles()

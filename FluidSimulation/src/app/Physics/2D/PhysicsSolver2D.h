@@ -68,8 +68,10 @@ private:
 	std::vector<uint32_t> m_FluidNeighborOffsets;						// size N+1: particle i's range is [offsets[i], offsets[i+1])
 	std::vector<uint32_t> m_BoundaryNeighborOffsets;                    // size N+1: particle i's range is [offsets[i], offsets[i+1])
 
-	void InitialiseGPUBuffers();
+	void InitialiseFluidGPUBuffers();
+	void InitialiseBoundaryGPUBuffers();
 	void BindGPUBuffers();
+	void WriteCPUIntoGPU();
 
 	void UpdatePredictedProperties(double timeStep);
 	void UpdateSpatialHashGrids();

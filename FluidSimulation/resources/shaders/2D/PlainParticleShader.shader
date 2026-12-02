@@ -3,7 +3,10 @@
 
 layout(location = 0) in vec3 a_Position;
 
-layout(location = 1) in vec3 a_Translation;
+layout(std430, binding = 0) readonly buffer PositionsBuffer
+{
+	vec2 positions[];
+};
 
 layout (std140, binding = 0) uniform Matrices
 {
@@ -17,7 +20,7 @@ out vec2 v_Local;
 void main()
 {
 	v_Local = a_Position.xy;
-	gl_Position = u_Proj * vec4(u_BallRadius * a_Position + a_Translation, 1.0);
+	gl_Position = u_Proj * vec4(u_BallRadius * a_Position.xy + positions[gl_InstanceID], 0.0, 1.0);
 }
 
 #shader fragment

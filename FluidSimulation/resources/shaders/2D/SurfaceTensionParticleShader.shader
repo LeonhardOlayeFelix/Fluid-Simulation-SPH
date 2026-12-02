@@ -3,9 +3,15 @@
 
 layout(location = 0) in vec3 a_Position;
 
-layout(location = 1) in vec3 a_Translation;
-layout(location = 2) in vec3 a_Velocity;
-layout(location = 3) in vec3 a_ColorFieldGradient;
+layout(std430, binding = 0) readonly buffer PositionsBuffer
+{
+	vec2 positions[];
+};
+
+layout(std430, binding = 8) readonly buffer ColorFieldGradientsBuffer
+{
+	vec2 colorFieldGradients[];
+};
 
 layout (std140, binding = 0) uniform Matrices
 {
@@ -22,7 +28,7 @@ void main()
 {
 	v_Local = a_Position.xy;
 	
-	vec3 n = a_ColorFieldGradient;
+	vec2 n = colorFieldGradients[gl_InstanceID];
 	float l = u_SurfaceTensionThreshold;
 
 
@@ -31,7 +37,7 @@ void main()
 	else
 		v_IsSurface = 0;
 
-	gl_Position = u_Proj * vec4(u_BallRadius * a_Position + a_Translation, 1.0);
+	gl_Position = u_Proj * vec4(u_BallRadius * a_Position.xy + positions[gl_InstanceID], 0.0, 1.0);
 }
 
 #shader fragment

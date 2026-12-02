@@ -8,30 +8,14 @@ RenderLayer2D::RenderLayer2D(std::shared_ptr<SceneData2D> sceneData) : m_SceneDa
     Primitive circlePrimitive = Primitives::Circle(16);
     Primitive squarePrimitive = Primitives::NDCQuad();
 
-
-
-    m_FluidForceDensityInstanceVbo = VertexBuffer::CreateEmpty();
-    m_FluidTranslationsInstanceVbo = VertexBuffer::CreateEmpty();
-    m_FluidVelocityInstanceVbo = VertexBuffer::CreateEmpty();
-    m_FluidColorFieldInstanceVbo = VertexBuffer::CreateEmpty();
-    m_BoundaryTranslationsInstanceVbo = VertexBuffer::CreateEmpty();
-
     m_CircleVbo = VertexBuffer(circlePrimitive);
     m_CircleIbo = IndexBuffer(circlePrimitive);
     m_CircleVao.RecordVBOLayout(m_CircleVbo, { 3 });
-    m_CircleVao.RecordVBOLayout(m_FluidTranslationsInstanceVbo, { 2 });
-    m_CircleVao.RecordVBOLayout(m_FluidVelocityInstanceVbo, { 2 });
-    m_CircleVao.RecordVBOLayout(m_FluidColorFieldInstanceVbo, { 2 });
-    m_CircleVao.SetAttribDivisor(1, 1);
-    m_CircleVao.SetAttribDivisor(2, 1);
-    m_CircleVao.SetAttribDivisor(3, 1);
     m_CircleVao.RecordIndexBuffer(m_CircleIbo);
 
     m_BoundaryCircleVbo = VertexBuffer(circlePrimitive);
     m_BoundaryCircleIbo = IndexBuffer(circlePrimitive);
     m_BoundaryCircleVao.RecordVBOLayout(m_BoundaryCircleVbo, { 3 });
-    m_BoundaryCircleVao.RecordVBOLayout(m_BoundaryTranslationsInstanceVbo, { 2 });
-    m_BoundaryCircleVao.SetAttribDivisor(1, 1);
     m_BoundaryCircleVao.RecordIndexBuffer(m_BoundaryCircleIbo);
 
     m_QuadVbo = VertexBuffer(squarePrimitive);
@@ -42,11 +26,7 @@ RenderLayer2D::RenderLayer2D(std::shared_ptr<SceneData2D> sceneData) : m_SceneDa
     m_ArrowVbo = VertexBuffer(squarePrimitive);
     m_ArrowIbo = IndexBuffer(squarePrimitive);
     m_ArrowVao.RecordVBOLayout(m_ArrowVbo, { 3, 2 });
-    m_ArrowVao.RecordVBOLayout(m_FluidTranslationsInstanceVbo, { 2 });
-    m_ArrowVao.RecordVBOLayout(m_FluidForceDensityInstanceVbo, { 2 });
     m_ArrowVao.RecordIndexBuffer(m_ArrowIbo);
-    m_ArrowVao.SetAttribDivisor(2, 1);
-    m_ArrowVao.SetAttribDivisor(3, 1);
 
     m_PlainParticleShader =     ShaderProgram("resources/shaders/2D/PlainParticleShader.shader");
     m_SpecimenParticleShader =  ShaderProgram("resources/shaders/2D/SpecimenParticleShader.shader");
@@ -81,9 +61,6 @@ RenderLayer2D::RenderLayer2D(std::shared_ptr<SceneData2D> sceneData) : m_SceneDa
     m_ResolveFbo2 = FrameBuffer(Viewport.width(), Viewport.height());
     m_ResolveFbo2.AddAttachment(AttachmentTarget::Color, AttachmentStorage::Texture);
 
-    //m_Texture1 = Texture::CreateEmpty(512, 512, GL_RGBA32F);
-    //m_Texture1.BindImageTexture(0, GL_READ_WRITE, GL_RGBA32F, 0);
-
 }
 
 RenderLayer2D::~RenderLayer2D()
@@ -103,14 +80,13 @@ void RenderLayer2D::OnRender()
 
     ReadSceneData();
 
+    BindGPUBuffers();
+
     FluidData2D& fluidData = m_SceneData->PhysicsData->FluidData;
     BoundaryData2D& boundaryData = m_SceneData->PhysicsData->BoundaryData;
 
-
     if (!fluidData.empty())
     {
-        UpdateFluidParticleInstanceBuffers(fluidData);
-        BindGPUBuffers();
 
         if (m_SceneData->ShowKernelRadius && m_SceneData->FluidParticleShader == FluidParticleShaderTypes::SpecimenShader)
             DrawKernelRadiusFallOff(fluidData.Positions[m_SceneData->SpecimenIndex]);
@@ -131,7 +107,6 @@ void RenderLayer2D::OnRender()
 
     if (m_SceneData->ShowBoundaryParticles) 
     {
-        UpdateBoundaryParticleInstanceBuffers(boundaryData);
         DrawBoundaryParticles(boundaryData);
     }
 
@@ -144,8 +119,6 @@ void RenderLayer2D::OnRender()
     m_ComputeShader.DispatchCompute(m_Texture1.GetWidth(), m_Texture1.GetHeight(), 1);
 
     RenderCommand::PlaceMemoryBarrier(GL_ALL_BARRIER_BITS);
-
-    m_Texture1.Bind(0);
 
     m_TestingShader.SetUniformMat4f("u_Model", m_SceneData->Viewport.GetCopyScaledAboutCentre(0.6).ndcTransform());
     m_TestingShader.SetUniform1i("u_Tex", 0);
@@ -241,21 +214,6 @@ void RenderLayer2D::ReadSceneData()
 
 }
 
-void RenderLayer2D::UpdateFluidParticleInstanceBuffers(const FluidData2D& fluidData)
-{
-    size_t size = fluidData.size();
-    m_FluidTranslationsInstanceVbo.UpdateData(fluidData.Positions.data(), size * 2 * sizeof(float));
-    m_FluidForceDensityInstanceVbo.UpdateData(fluidData.ResultantForceDensities.data(), size * 2 * sizeof(float));
-    m_FluidVelocityInstanceVbo.UpdateData(fluidData.Velocities.data(), size * 2 * sizeof(float));
-    m_FluidColorFieldInstanceVbo.UpdateData(fluidData.ColorFieldGradients.data(), size * 2 * sizeof(float));
-}
-
-void RenderLayer2D::UpdateBoundaryParticleInstanceBuffers(const BoundaryData2D& boundaryData)
-{
-    size_t size = boundaryData.size();
-    m_BoundaryTranslationsInstanceVbo.UpdateData(boundaryData.Positions.data(), size * 2 * sizeof(float));
-}
-
 void RenderLayer2D::BindGPUBuffers()
 {
     const GPUSSBOIDs& ids = m_SceneData->PhysicsData->GPUSSBOIds;
@@ -265,7 +223,6 @@ void RenderLayer2D::BindGPUBuffers()
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::ColorFieldGradients, ids.ColorFieldGradientsID);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::ResultantForceDensities, ids.ResultantForceDensitiesID);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::BoundaryPositions, ids.BoundaryPositionsID);
-
 
 }
 

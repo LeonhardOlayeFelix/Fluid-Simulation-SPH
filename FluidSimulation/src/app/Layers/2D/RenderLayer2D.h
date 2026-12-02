@@ -24,8 +24,6 @@ public:
 	void EndFrame();
 	void WriteSceneData();
 	void ReadSceneData();
-	void UpdateFluidParticleInstanceBuffers(const FluidData2D& particles);
-	void UpdateBoundaryParticleInstanceBuffers(const BoundaryData2D& particles);
 	void BindGPUBuffers();
 
 	inline unsigned int GetFrameBufferTextureId() { return m_ResolveFbo.GetColorTexture().GetId(); };
@@ -58,15 +56,6 @@ private:
 	VertexBuffer m_QuadVbo;
 	VertexBuffer m_ArrowVbo;
 
-
-
-	//Instance Vbos
-	VertexBuffer m_FluidTranslationsInstanceVbo;
-	VertexBuffer m_BoundaryTranslationsInstanceVbo;
-	VertexBuffer m_FluidForceDensityInstanceVbo;
-	VertexBuffer m_FluidVelocityInstanceVbo;
-	VertexBuffer m_FluidColorFieldInstanceVbo;
-
 	IndexBuffer m_CircleIbo;
 	IndexBuffer m_BoundaryCircleIbo;
 	IndexBuffer m_QuadIbo;
@@ -94,7 +83,6 @@ private:
 	ShaderProgram m_TestingShader;
 
 	Texture m_Texture1;
-
 
 	UniformBuffer m_MatricesUbo;
 
