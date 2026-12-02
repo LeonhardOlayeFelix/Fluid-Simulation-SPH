@@ -7,17 +7,45 @@
 
 PhysicsSolver2D::PhysicsSolver2D(std::shared_ptr<PhysicsData2D> physicsState) : m_PhysicsData(physicsState)
 {
+	m_TestParticleComputeShader = ShaderProgram("resources/shaders/2D/TestParticleComputeShader.shader");
+
 }
 
 void PhysicsSolver2D::Update(double timeStep)
+{
+	if (!m_PhysicsData->FluidParameters.SimulationRunning || m_PhysicsData->FluidData.size() == 0) return;
+
+	if (m_PhysicsData->UseComputeShader) {
+		UpdateGPU(timeStep);
+	}
+	else {
+		UpdateCPU(timeStep);
+	}
+
+}
+
+void PhysicsSolver2D::UpdateGPU(double timeStep)
 {
 	if (m_PhysicsData->ReinitGPUBuffers) {
 		InitialiseGPUBuffers();
 		m_PhysicsData->ReinitGPUBuffers = false;
 	}
 
-	if (!m_PhysicsData->FluidParameters.SimulationRunning || m_PhysicsData->FluidData.size() == 0) return;
+	unsigned int particleCount = (unsigned int)m_PhysicsData->FluidData.size();
+	unsigned int groupCount = (particleCount + WorkGroupSize - 1) / WorkGroupSize; //ceiling function using only integer arithmetic.
 
+	BindGPUBuffers();
+
+	m_TestParticleComputeShader.DispatchCompute(groupCount, 1, 1);
+
+	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+
+
+
+}
+
+void PhysicsSolver2D::UpdateCPU(double timeStep)
+{
 	UpdatePredictedProperties(timeStep);
 
 	UpdateSpatialHashGrids();
@@ -35,40 +63,58 @@ void PhysicsSolver2D::Update(double timeStep)
 	UpdateActualProperties(timeStep);
 
 	m_PhysicsData->BoundaryParameters.Stale = false;
-
 }
 
 void PhysicsSolver2D::InitialiseGPUBuffers()
 {
 	FluidData2D& fluidData = m_PhysicsData->FluidData;
 
-	m_PositionsSSBO = ShaderStorageBuffer(fluidData.Positions);
-	m_PredictedPositionsSSBO = ShaderStorageBuffer(fluidData.PredictedPositions);
-	m_VelocitiesSSBO = ShaderStorageBuffer(fluidData.Velocities);
-	m_PredictedVelocitiesSSBO = ShaderStorageBuffer(fluidData.PredictedVelocities);
-	m_AccelerationsSSBO = ShaderStorageBuffer(fluidData.Accelerations);
-	m_PressureForceDensitiesSSBO = ShaderStorageBuffer(fluidData.PressureForceDensities);
-	m_ViscousForceDensitiesSSBO = ShaderStorageBuffer(fluidData.ViscousForceDensities);
-	m_SurfaceTensionForceDensitiesSSBO = ShaderStorageBuffer(fluidData.SurfaceTensionForceDensities);
-	m_ColorFieldGradientsSSBO = ShaderStorageBuffer(fluidData.ColorFieldGradients);
-	m_ResultantForceDensitiesSSBO = ShaderStorageBuffer(fluidData.ResultantForceDensities);
-	m_DensitiesSSBO = ShaderStorageBuffer(fluidData.Densities);
-	m_PressuresSSBO = ShaderStorageBuffer(fluidData.Pressures);
+	m_PositionsSSBO =						ShaderStorageBuffer(fluidData.Positions);
+	m_PredictedPositionsSSBO =				ShaderStorageBuffer(fluidData.PredictedPositions);
+	m_VelocitiesSSBO =						ShaderStorageBuffer(fluidData.Velocities);
+	m_PredictedVelocitiesSSBO =				ShaderStorageBuffer(fluidData.PredictedVelocities);
+	m_AccelerationsSSBO =					ShaderStorageBuffer(fluidData.Accelerations);
+	m_PressureForceDensitiesSSBO =			ShaderStorageBuffer(fluidData.PressureForceDensities);
+	m_ViscousForceDensitiesSSBO =			ShaderStorageBuffer(fluidData.ViscousForceDensities);
+	m_SurfaceTensionForceDensitiesSSBO =	ShaderStorageBuffer(fluidData.SurfaceTensionForceDensities);
+	m_ColorFieldGradientsSSBO =				ShaderStorageBuffer(fluidData.ColorFieldGradients);
+	m_ResultantForceDensitiesSSBO =			ShaderStorageBuffer(fluidData.ResultantForceDensities);
+	m_DensitiesSSBO =						ShaderStorageBuffer(fluidData.Densities);
+	m_PressuresSSBO =						ShaderStorageBuffer(fluidData.Pressures);
+	m_BoundaryPositionsSSBO =				ShaderStorageBuffer(m_PhysicsData->BoundaryData.Positions);
 
 	GPUSSBOIDs& ids = m_PhysicsData->GPUSSBOIds;
 
-	ids.PositionsID = m_PositionsSSBO.GetId();
-	ids.PredictedPositionsID = m_PredictedPositionsSSBO.GetId();
-	ids.VelocitiesID = m_VelocitiesSSBO.GetId();
-	ids.PredictedVelocitiesID = m_PredictedVelocitiesSSBO.GetId();
-	ids.AccelerationsID = m_AccelerationsSSBO.GetId();
-	ids.PressureForceDensitiesID = m_PressureForceDensitiesSSBO.GetId();
-	ids.ViscousForceDensitiesID = m_ViscousForceDensitiesSSBO.GetId();
-	ids.SurfaceTensionForceDensitiesID = m_SurfaceTensionForceDensitiesSSBO.GetId();
-	ids.ColorFieldGradientsID = m_ColorFieldGradientsSSBO.GetId();
-	ids.ResultantForceDensitiesID = m_ResultantForceDensitiesSSBO.GetId();
-	ids.DensitiesID = m_DensitiesSSBO.GetId();
-	ids.PressuresID = m_PressuresSSBO.GetId();
+	ids.PositionsID =						m_PositionsSSBO.GetId();
+	ids.PredictedPositionsID =				m_PredictedPositionsSSBO.GetId();
+	ids.VelocitiesID =						m_VelocitiesSSBO.GetId();
+	ids.PredictedVelocitiesID =				m_PredictedVelocitiesSSBO.GetId();
+	ids.AccelerationsID =					m_AccelerationsSSBO.GetId();
+	ids.PressureForceDensitiesID =			m_PressureForceDensitiesSSBO.GetId();
+	ids.ViscousForceDensitiesID =			m_ViscousForceDensitiesSSBO.GetId();
+	ids.SurfaceTensionForceDensitiesID =	m_SurfaceTensionForceDensitiesSSBO.GetId();
+	ids.ColorFieldGradientsID =				m_ColorFieldGradientsSSBO.GetId();
+	ids.ResultantForceDensitiesID =			m_ResultantForceDensitiesSSBO.GetId();
+	ids.DensitiesID =						m_DensitiesSSBO.GetId();
+	ids.PressuresID =						m_PressuresSSBO.GetId();
+	ids.BoundaryPositionsID =				m_BoundaryPositionsSSBO.GetId();
+}
+
+void PhysicsSolver2D::BindGPUBuffers()
+{
+	m_PositionsSSBO.BindBase(SSBOBinding::Positions);
+	m_PredictedPositionsSSBO.BindBase(SSBOBinding::PredictedPositions);
+	m_VelocitiesSSBO.BindBase(SSBOBinding::Velocities);
+	m_PredictedVelocitiesSSBO.BindBase(SSBOBinding::PredictedVelocities);
+	m_AccelerationsSSBO.BindBase(SSBOBinding::Accelerations);
+	m_PressureForceDensitiesSSBO.BindBase(SSBOBinding::PressureForceDensities);
+	m_ViscousForceDensitiesSSBO.BindBase(SSBOBinding::ViscousForceDensities);
+	m_SurfaceTensionForceDensitiesSSBO.BindBase(SSBOBinding::SurfaceTensionForceDensities);
+	m_ColorFieldGradientsSSBO.BindBase(SSBOBinding::ColorFieldGradients);
+	m_ResultantForceDensitiesSSBO.BindBase(SSBOBinding::ResultantForceDensities);
+	m_DensitiesSSBO.BindBase(SSBOBinding::Densities);
+	m_PressuresSSBO.BindBase(SSBOBinding::Pressures);
+	m_BoundaryPositionsSSBO.BindBase(SSBOBinding::BoundaryPositions);
 }
 
 void PhysicsSolver2D::UpdatePredictedProperties(double timeStep)

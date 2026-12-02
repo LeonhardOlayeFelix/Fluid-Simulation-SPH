@@ -19,7 +19,7 @@ struct FluidParameters2D {
 
 	bool ClampPressure = true;
 
-	int FluidParticleCount = 1500;
+	int FluidParticleCount = 15;
 
 	float RestDensity = 6.0;
 	float ParticleSpacing = 10;

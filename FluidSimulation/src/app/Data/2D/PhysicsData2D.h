@@ -4,6 +4,21 @@
 #include "ParticleData2D.h"
 #include "ParameterData2D.h"
 
+enum SSBOBinding : unsigned int {
+	Positions = 0,
+	PredictedPositions = 1,
+	Velocities = 2,
+	PredictedVelocities = 3,
+	Accelerations = 4,
+	PressureForceDensities = 5,
+	ViscousForceDensities = 6,
+	SurfaceTensionForceDensities = 7,
+	ColorFieldGradients = 8,
+	ResultantForceDensities = 9,
+	Densities = 10,
+	Pressures = 11,
+	BoundaryPositions = 12,
+};
 struct GPUSSBOIDs {
 	unsigned int PositionsID{};
 	unsigned int PredictedPositionsID{};
@@ -17,6 +32,7 @@ struct GPUSSBOIDs {
 	unsigned int ResultantForceDensitiesID{};
 	unsigned int DensitiesID{};
 	unsigned int PressuresID{};
+	unsigned int BoundaryPositionsID{};
 };
 
 struct PhysicsData2D
@@ -28,8 +44,9 @@ struct PhysicsData2D
 	BoundaryParameters2D BoundaryParameters;
 
 	GPUSSBOIDs GPUSSBOIds;
-
 	bool ReinitGPUBuffers = false;
+	bool UseComputeShader = false;
+
 
     void OrganiseFluidParticles(int count, float spacing);
 	void OrganiseBoundaryParticles();

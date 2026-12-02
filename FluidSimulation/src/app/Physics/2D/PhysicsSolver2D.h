@@ -31,6 +31,7 @@ public:
 	inline static float FluidParticleRadius = 3;
 	inline static float BoundaryParticleRadius = 3;
 	inline static constexpr float PI = 3.141592;
+	inline static unsigned int WorkGroupSize = 1;
 
 private:
 	ShaderStorageBuffer m_PositionsSSBO;
@@ -45,11 +46,15 @@ private:
 	ShaderStorageBuffer m_ResultantForceDensitiesSSBO;
 	ShaderStorageBuffer m_DensitiesSSBO;
 	ShaderStorageBuffer m_PressuresSSBO;
+	ShaderStorageBuffer m_BoundaryPositionsSSBO;
+	ShaderProgram m_TestParticleComputeShader;
 
 public:
 	PhysicsSolver2D(std::shared_ptr<PhysicsData2D> physicsState);
 
 	void Update(double timeStep);
+	void UpdateGPU(double timeStep);
+	void UpdateCPU(double timeStep);
 
 private:
 	std::shared_ptr<PhysicsData2D> m_PhysicsData;
@@ -64,6 +69,7 @@ private:
 	std::vector<uint32_t> m_BoundaryNeighborOffsets;                    // size N+1: particle i's range is [offsets[i], offsets[i+1])
 
 	void InitialiseGPUBuffers();
+	void BindGPUBuffers();
 
 	void UpdatePredictedProperties(double timeStep);
 	void UpdateSpatialHashGrids();

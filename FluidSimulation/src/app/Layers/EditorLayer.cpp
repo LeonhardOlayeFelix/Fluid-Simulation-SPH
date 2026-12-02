@@ -158,6 +158,11 @@ void EditorLayer::DrawSimulationControlsControlPanel()
             if (fluidParameters.SimulationRunning)
                 m_SceneData->PhysicsData->ReinitGPUBuffers = true;
         }
+
+        if (!fluidParameters.SimulationRunning) 
+        {
+            ImGui::Checkbox("Use Compute Shader", &m_SceneData->PhysicsData->UseComputeShader);
+        }
     }
 
     ImGui::PopItemWidth();
