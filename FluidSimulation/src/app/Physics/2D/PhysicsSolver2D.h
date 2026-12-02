@@ -31,7 +31,7 @@ public:
 	inline static float FluidParticleRadius = 3;
 	inline static float BoundaryParticleRadius = 3;
 	inline static constexpr float PI = 3.141592;
-	inline static unsigned int WorkGroupSize = 1;
+	inline static unsigned int WorkGroupSize = 64;
 
 private:
 	ShaderStorageBuffer m_PositionsSSBO;
@@ -47,7 +47,14 @@ private:
 	ShaderStorageBuffer m_DensitiesSSBO;
 	ShaderStorageBuffer m_PressuresSSBO;
 	ShaderStorageBuffer m_BoundaryPositionsSSBO;
-	ShaderProgram m_TestParticleComputeShader;
+	ShaderProgram m_PredictedPropertiesComputeShader;
+	ShaderProgram m_DensityAndPressureComputeShader;
+	ShaderProgram m_PressureForceComputeShader;
+	ShaderProgram m_ViscosityComputeShader;
+	ShaderProgram m_SurfaceTensionComputeShader;
+	ShaderProgram m_IntegrationComputeShader;
+
+	UniformBuffer m_FluidParametersUBO;
 
 public:
 	PhysicsSolver2D(std::shared_ptr<PhysicsData2D> physicsState);
@@ -130,6 +137,38 @@ private:
 			callback(neighborIndex);
 
 		}
+	}
+
+	inline FluidParameters2DGPU ToGPU(const FluidParameters2D& p)
+	{
+		FluidParameters2DGPU gpu{};
+
+		gpu.InfluencedByBoundaryParticles = p.InfluencedByBoundaryParticles ? 1 : 0;
+		gpu.InfluencedByGravity = p.InfluencedByGravity ? 1 : 0;
+		gpu.InfluencedBySurfaceTension = p.InfluencedBySurfaceTension ? 1 : 0;
+		gpu.InfluencedByPressure = p.InfluencedByPressure ? 1 : 0;
+
+		gpu.InfluencedByViscousForce = p.InfluencedByViscousForce ? 1 : 0;
+		gpu.ClampPressure = p.ClampPressure ? 1 : 0;
+		gpu.FluidParticleCount = p.FluidParticleCount;
+		gpu.RestDensity = p.RestDensity;
+
+		gpu.ParticleSpacing = p.ParticleSpacing;
+		gpu.SmoothingRadius = p.SmoothingRadius;
+		gpu.ParticleMass = p.ParticleMass;
+		gpu.SurfaceTensionThreshold = p.SurfaceTensionThreshold;
+
+		gpu.Stiffness = p.Stiffness;
+		gpu.Viscosity = p.Viscosity;
+		gpu.Gamma1 = p.Gamma1;
+		gpu.Gamma2 = p.Gamma2;
+
+		gpu.TensionCoefficient = p.TensionCoefficient;
+		gpu.Gravity = p.Gravity;
+		gpu.TimeStep = p.TimeStep;
+		gpu.Padding = 0.0f;
+
+		return gpu;
 	}
 
 };

@@ -92,7 +92,7 @@ void EditorLayer::DrawSimulationControlsControlPanel()
     //scene setup: initial particle layout
     if (ImGui::CollapsingHeader("Setup", ImGuiTreeNodeFlags_DefaultOpen))
     {
-        bool a = ImGui::DragInt("Count", &fluidParameters.FluidParticleCount, 1.0, 1, 10000);
+        bool a = ImGui::DragInt("Count", &fluidParameters.FluidParticleCount, 1.0, 1, 1000000);
 
         if (ImGui::Button("Set") || (a && !fluidParameters.SimulationRunning))
         {

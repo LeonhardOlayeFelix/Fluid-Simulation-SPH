@@ -7,9 +7,17 @@
 
 PhysicsSolver2D::PhysicsSolver2D(std::shared_ptr<PhysicsData2D> physicsState) : m_PhysicsData(physicsState)
 {
-	m_TestParticleComputeShader = ShaderProgram("resources/shaders/2D/TestParticleComputeShader.shader");
-	InitialiseFluidGPUBuffers();
+	m_PredictedPropertiesComputeShader = ShaderProgram("resources/shaders/2D/PredictedPropertiesComputeShader.shader");
+	m_DensityAndPressureComputeShader = ShaderProgram("resources/shaders/2D/DensityAndPressureComputeShader.shader");
+	m_PressureForceComputeShader = ShaderProgram("resources/shaders/2D/PressureForceComputeShader.shader");
+	m_ViscosityComputeShader = ShaderProgram("resources/shaders/2D/ViscosityComputeShader.shader");
+	m_SurfaceTensionComputeShader = ShaderProgram("resources/shaders/2D/SurfaceTensionComputeShader.shader");
+	m_IntegrationComputeShader = ShaderProgram("resources/shaders/2D/IntegrationComputeShader.shader");
 
+
+	m_FluidParametersUBO = UniformBuffer(sizeof(FluidParameters2DGPU));
+	m_FluidParametersUBO.BindToPoint(1);
+	InitialiseFluidGPUBuffers();
 }
 
 void PhysicsSolver2D::Update(double timeStep)
@@ -21,7 +29,10 @@ void PhysicsSolver2D::Update(double timeStep)
 	}
 
 	if (m_PhysicsData->BoundaryParameters.Stale)
+	{
 		InitialiseBoundaryGPUBuffers();
+		updateGammaCorrectionCoefficients();
+	}
 
 	bool running = m_PhysicsData->FluidParameters.SimulationRunning && m_PhysicsData->FluidData.size() > 0;
 
@@ -47,9 +58,40 @@ void PhysicsSolver2D::UpdateGPU(double timeStep)
 
 	BindGPUBuffers();
 
-	m_TestParticleComputeShader.DispatchCompute(groupCount, 1, 1);
+	FluidParameters2DGPU gpuParameters = ToGPU(m_PhysicsData->FluidParameters);
+	gpuParameters.TimeStep = (float)timeStep;
+	gpuParameters.FluidParticleCount = (int)particleCount;
+	gpuParameters.Gravity = m_PhysicsData->FluidParameters.InfluencedByGravity ? Gravity : 0.0f;
+
+	m_FluidParametersUBO.SetData(&gpuParameters, sizeof(FluidParameters2DGPU), 0);
+	m_FluidParametersUBO.BindToPoint(1);
+
+	m_PredictedPropertiesComputeShader.DispatchCompute(groupCount, 1, 1);
 
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+
+	m_DensityAndPressureComputeShader.DispatchCompute(groupCount, 1, 1);
+
+	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+
+	m_PressureForceComputeShader.DispatchCompute(groupCount, 1, 1);
+	m_ViscosityComputeShader.DispatchCompute(groupCount, 1, 1);
+	m_SurfaceTensionComputeShader.DispatchCompute(groupCount, 1, 1);
+
+	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+
+	const BoundingBox2D& bounds = m_PhysicsData->BoundaryParameters.ParticleDomain;
+
+	m_IntegrationComputeShader.SetUniform2f("u_DomainMin", bounds.min());
+	m_IntegrationComputeShader.SetUniform2f("u_DomainMax", bounds.max());
+	m_IntegrationComputeShader.SetUniform1f("u_FluidParticleRadius", FluidParticleRadius);
+	m_IntegrationComputeShader.SetUniform1f("u_CollisionDampingFactor", CollisionDampingFactor);
+
+	m_IntegrationComputeShader.DispatchCompute(groupCount, 1, 1);
+
+	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+
+
 }
 
 void PhysicsSolver2D::UpdateCPU(double timeStep)
@@ -156,7 +198,6 @@ void PhysicsSolver2D::UpdateSpatialHashGrids()
 	if (m_PhysicsData->BoundaryParameters.Stale)
 	{
 		updateBoundaryParticleSpatialHashGrid();
-		updateGammaCorrectionCoefficients();
 	}
 
 	updateFluidParticleSpatialHashGrid();

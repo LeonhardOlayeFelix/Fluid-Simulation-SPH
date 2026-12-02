@@ -1,21 +1,26 @@
 #shader compute
 #version 450 core
 
-layout (local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
+layout (local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
 layout(rgba32f, binding = 0) uniform image2D imgOutput;
 
+layout(std430, binding = 0) buffer PositionsBuffer
+{
+	vec2 positions[];
+};
+
 uniform float u_Time;
+uniform int u_FluidParticleCount;
+
 
 void main() 
 {
-	vec4 value = vec4(0.0, 0.0, 0.0, 1.0);
-	ivec2 texelCoord = ivec2(gl_GlobalInvocationID.xy);
+	uint gid = gl_GlobalInvocationID.x;
 
-	float speed = 100;
-	float width = 1000;
+	vec2 p = positions[ gid ];
 
-    value.x = mod(float(texelCoord.x) + u_Time * speed, width) / (gl_NumWorkGroups.x);
-    value.y = float(texelCoord.y)/(gl_NumWorkGroups.y);
+	vec2 pp = p + u_Time * vec2(1.0, 1.0);
 
-	imageStore(imgOutput, texelCoord, value);
+	positions[ gid ] = pp;
+
 }

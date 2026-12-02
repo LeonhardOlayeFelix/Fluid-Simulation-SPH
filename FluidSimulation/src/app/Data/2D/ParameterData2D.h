@@ -22,7 +22,7 @@ struct FluidParameters2D {
 	int FluidParticleCount = 15;
 
 	float RestDensity = 6.0;
-	float ParticleSpacing = 10;
+	float ParticleSpacing = 7.0;
 	float SmoothingRadius{ 25 };
 	float ParticleMass = RestDensity * ParticleSpacing * ParticleSpacing;
 	float SurfaceTensionThreshold = 0.75 / SmoothingRadius;
@@ -32,4 +32,33 @@ struct FluidParameters2D {
 	float Gamma1 = 0;
 	float Gamma2 = 0;
 	float TensionCoefficient = 4000000;
+	float Gravity = 0;
+	float TimeStep = 0;
+};
+
+struct FluidParameters2DGPU {
+	int   InfluencedByBoundaryParticles;
+	int   InfluencedByGravity;
+	int   InfluencedBySurfaceTension;
+	int   InfluencedByPressure;
+
+	int   InfluencedByViscousForce;
+	int   ClampPressure;
+	int   FluidParticleCount;
+	float RestDensity;
+
+	float ParticleSpacing;
+	float SmoothingRadius;
+	float ParticleMass;
+	float SurfaceTensionThreshold;
+
+	float Stiffness;
+	float Viscosity;
+	float Gamma1;
+	float Gamma2;
+
+	float TensionCoefficient;
+	float Gravity;
+	float TimeStep;
+	float Padding;
 };
