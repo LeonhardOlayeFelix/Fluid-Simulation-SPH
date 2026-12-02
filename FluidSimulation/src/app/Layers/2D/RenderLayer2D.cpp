@@ -8,6 +8,8 @@ RenderLayer2D::RenderLayer2D(std::shared_ptr<SceneData2D> sceneData) : m_SceneDa
     Primitive circlePrimitive = Primitives::Circle(16);
     Primitive squarePrimitive = Primitives::NDCQuad();
 
+
+
     m_FluidForceDensityInstanceVbo = VertexBuffer::CreateEmpty();
     m_FluidTranslationsInstanceVbo = VertexBuffer::CreateEmpty();
     m_FluidVelocityInstanceVbo = VertexBuffer::CreateEmpty();
@@ -82,8 +84,6 @@ RenderLayer2D::RenderLayer2D(std::shared_ptr<SceneData2D> sceneData) : m_SceneDa
     //m_Texture1 = Texture::CreateEmpty(512, 512, GL_RGBA32F);
     //m_Texture1.BindImageTexture(0, GL_READ_WRITE, GL_RGBA32F, 0);
 
-
-
 }
 
 RenderLayer2D::~RenderLayer2D()
@@ -106,9 +106,11 @@ void RenderLayer2D::OnRender()
     FluidData2D& fluidData = m_SceneData->PhysicsData->FluidData;
     BoundaryData2D& boundaryData = m_SceneData->PhysicsData->BoundaryData;
 
+
     if (!fluidData.empty())
     {
         UpdateFluidParticleInstanceBuffers(fluidData);
+        BindGPUBuffers();
 
         if (m_SceneData->ShowKernelRadius && m_SceneData->FluidParticleShader == FluidParticleShaderTypes::SpecimenShader)
             DrawKernelRadiusFallOff(fluidData.Positions[m_SceneData->SpecimenIndex]);
@@ -252,6 +254,19 @@ void RenderLayer2D::UpdateBoundaryParticleInstanceBuffers(const BoundaryData2D& 
 {
     size_t size = boundaryData.size();
     m_BoundaryTranslationsInstanceVbo.UpdateData(boundaryData.Positions.data(), size * 2 * sizeof(float));
+}
+
+void RenderLayer2D::BindGPUBuffers()
+{
+    const GPUSSBOIDs& ids = m_SceneData->PhysicsData->GPUSSBOIds;
+
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::Positions, ids.PositionsID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::Velocities, ids.VelocitiesID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::ColorFieldGradients, ids.ColorFieldGradientsID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::ResultantForceDensities, ids.ResultantForceDensitiesID);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::BoundaryPositions, ids.BoundaryPositionsID);
+
+
 }
 
 ShaderProgram& RenderLayer2D::selectFluidParticleShader()

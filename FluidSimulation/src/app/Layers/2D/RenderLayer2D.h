@@ -26,6 +26,7 @@ public:
 	void ReadSceneData();
 	void UpdateFluidParticleInstanceBuffers(const FluidData2D& particles);
 	void UpdateBoundaryParticleInstanceBuffers(const BoundaryData2D& particles);
+	void BindGPUBuffers();
 
 	inline unsigned int GetFrameBufferTextureId() { return m_ResolveFbo.GetColorTexture().GetId(); };
 	void OnGuiViewportSizeChanged();
