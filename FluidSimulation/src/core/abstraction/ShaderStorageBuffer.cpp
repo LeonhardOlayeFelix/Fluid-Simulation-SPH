@@ -2,10 +2,8 @@
 
 ShaderStorageBuffer::ShaderStorageBuffer(const void* data, size_t size) : m_Size(size)
 {
-    glGenBuffers(1, &m_Id);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_Id);
-    glBufferData(GL_SHADER_STORAGE_BUFFER, size, data, GL_DYNAMIC_COPY);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+    glCreateBuffers(1, &m_Id);
+    glNamedBufferData(m_Id, size, data, GL_DYNAMIC_COPY);
 }
 
 void ShaderStorageBuffer::Bind() const
@@ -23,35 +21,32 @@ void ShaderStorageBuffer::BindBase(unsigned int index) const
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, index, m_Id);
 }
 
+void ShaderStorageBuffer::ClearData(const void* value)
+{
+    glClearNamedBufferData(m_Id, GL_R32UI, GL_RED_INTEGER, GL_UNSIGNED_INT, &value);
+}
+
 void ShaderStorageBuffer::UpdateData(const void* data, size_t size)
 {
     m_Size = size;
-    Bind();
-    glBufferData(GL_SHADER_STORAGE_BUFFER, size, data, GL_DYNAMIC_COPY);
-    Unbind();
+    glNamedBufferData(m_Id, size, data, GL_DYNAMIC_COPY);
 }
 
 void ShaderStorageBuffer::UpdateSubData(size_t offset, const void* data, size_t size)
 {
-    Bind();
-    glBufferSubData(GL_SHADER_STORAGE_BUFFER, offset, size, data);
-    Unbind();
+    glNamedBufferSubData(m_Id, offset, size, data);
 }
 
 void ShaderStorageBuffer::ReadSubData(size_t offset, void* destination, size_t size) const
 {
-    Bind();
-    glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, offset, size, destination);
-    Unbind();
+    glGetNamedBufferSubData(m_Id, offset, size, destination);
 }
 
 ShaderStorageBuffer ShaderStorageBuffer::CreateEmpty(size_t size)
 {
     ShaderStorageBuffer ssbo;
-    glGenBuffers(1, &ssbo.m_Id);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, ssbo.m_Id);
-    glBufferData(GL_SHADER_STORAGE_BUFFER, size, nullptr, GL_DYNAMIC_COPY);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+    glCreateBuffers(1, &ssbo.m_Id);
+    glNamedBufferData(ssbo.m_Id, size, nullptr, GL_DYNAMIC_COPY);
     ssbo.m_Size = size;
 
     return ssbo;

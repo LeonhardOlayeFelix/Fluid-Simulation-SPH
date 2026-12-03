@@ -18,7 +18,9 @@ enum SSBOBinding : unsigned int {
 	Densities = 10,
 	Pressures = 11,
 	BoundaryPositions = 12,
-	Statistics = 13
+	Statistics = 13,
+	FluidCellEntries = 14,
+	FluidCellStarts = 15
 };
 struct GPUSSBOIDs {
 	unsigned int PositionsID{};
@@ -35,6 +37,8 @@ struct GPUSSBOIDs {
 	unsigned int PressuresID{};
 	unsigned int BoundaryPositionsID{};
 	unsigned int StatisticsID{};
+	unsigned int FluidCellEntriesID{};
+	unsigned int FluidCellStartsID{};
 };
 
 struct PhysicsData2D
@@ -47,7 +51,7 @@ struct PhysicsData2D
 
 	GPUSSBOIDs GPUSSBOIds;
 	bool ReinitGPUBuffers = false;
-	bool UseComputeShader = false;
+	bool UseComputeShader = true;
 
 
     void OrganiseFluidParticles(int count, float spacing);

@@ -122,7 +122,7 @@ void EditorLayer::DrawSimulationControlsControlPanel()
 
         ImGui::SeparatorText("Other ");
         bool changedRestDensity = ImGui::DragFloat("Rest Density (p0)", &fluidParameters.RestDensity, 1, 1.0, 100.0);
-        bool changedSpacing = ImGui::DragFloat("Particle Spacing (d)", &fluidParameters.ParticleSpacing, 0.1f, 5.0f, 30.0f);
+        bool changedSpacing = ImGui::DragFloat("Particle Spacing (d)", &fluidParameters.ParticleSpacing, 0.1f, 1.0f, 30.0f);
         ImGui::DragFloat("Surface Tension Threshold (l)", &fluidParameters.SurfaceTensionThreshold, 0.0001, 0.0001, 0.1);
         ImGui::Checkbox("Clamp Pressure (>0)", &fluidParameters.ClampPressure);
 

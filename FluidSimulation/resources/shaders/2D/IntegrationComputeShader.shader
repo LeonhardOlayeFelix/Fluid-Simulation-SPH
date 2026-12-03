@@ -88,7 +88,7 @@ void main()
 	vec2 f_i = pressureForceDensities[i] + viscousForceDensities[i] + surfaceTensionForceDensities[i];
 	resultantForceDensities[i] = f_i;
 
-	vec2 acceleration = f_i / densities[i];
+	vec2 acceleration = f_i / densities[i]; 
 	accelerations[i] = acceleration;
 
 	vec2 velocity = predictedVelocities[i] + dt * acceleration;

@@ -24,6 +24,7 @@ public:
 	void Bind() const;
 	void Unbind() const;
 	void BindBase(unsigned int index) const;
+	void ClearData(const void* value);
 	void UpdateData(const void* data, size_t size);
 	void UpdateSubData(size_t offset, const void* data, size_t size);
 	void ReadSubData(size_t offset, void* destination, size_t size) const;

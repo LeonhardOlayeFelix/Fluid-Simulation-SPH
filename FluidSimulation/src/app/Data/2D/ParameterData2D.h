@@ -22,7 +22,7 @@ struct FluidParameters2D {
 	int FluidParticleCount = 15;
 
 	float RestDensity = 6.0;
-	float ParticleSpacing = 7.0;
+	float ParticleSpacing = 5.0;
 	float SmoothingRadius{ 25 };
 	float ParticleMass = RestDensity * ParticleSpacing * ParticleSpacing;
 	float SurfaceTensionThreshold = 0.75 / SmoothingRadius;

@@ -46,9 +46,14 @@ private:
 	ShaderStorageBuffer m_ResultantForceDensitiesSSBO;
 	ShaderStorageBuffer m_DensitiesSSBO;
 	ShaderStorageBuffer m_PressuresSSBO;
+	ShaderStorageBuffer m_FluidCellEntriesSSBO;
+	ShaderStorageBuffer m_FluidCellStartsSSBO;
 	ShaderStorageBuffer m_BoundaryPositionsSSBO;
 	ShaderStorageBuffer m_StatisticsSSBO;
 	ShaderProgram m_PredictedPropertiesComputeShader;
+	ShaderProgram m_SpatialHashEntriesComputeShader;
+	ShaderProgram m_SpatialHashSortComputeShader;
+	ShaderProgram m_SpatialHashStartsComputeShader;
 	ShaderProgram m_DensityAndPressureComputeShader;
 	ShaderProgram m_PressureForceComputeShader;
 	ShaderProgram m_ViscosityComputeShader;
@@ -108,6 +113,7 @@ private:
 	static glm::vec2 spikyKernelGradient(glm::vec2 r, float r2, float h, float h2, float coeff);
 	static float viscosityLaplacianKernel2D(float r2, float h, float h2, float coeff);
 	uint32_t getMaxForceNorm2();
+	unsigned int getPaddedCount();
 
 
 	template <typename Callback>
