@@ -48,12 +48,17 @@ private:
 	ShaderStorageBuffer m_PressuresSSBO;
 	ShaderStorageBuffer m_FluidCellEntriesSSBO;
 	ShaderStorageBuffer m_FluidCellStartsSSBO;
+	ShaderStorageBuffer m_BoundaryCellEntriesSSBO;
+	ShaderStorageBuffer m_BoundaryCellStartsSSBO;
 	ShaderStorageBuffer m_BoundaryPositionsSSBO;
 	ShaderStorageBuffer m_StatisticsSSBO;
 	ShaderProgram m_PredictedPropertiesComputeShader;
-	ShaderProgram m_SpatialHashEntriesComputeShader;
-	ShaderProgram m_SpatialHashSortComputeShader;
-	ShaderProgram m_SpatialHashStartsComputeShader;
+	ShaderProgram m_SpatialHashFluidEntriesComputeShader;
+	ShaderProgram m_SpatialHashFluidSortComputeShader;
+	ShaderProgram m_SpatialHashFluidStartsComputeShader;
+	ShaderProgram m_SpatialHashBoundaryEntriesComputeShader;
+	ShaderProgram m_SpatialHashBoundarySortComputeShader;
+	ShaderProgram m_SpatialHashBoundaryStartsComputeShader;
 	ShaderProgram m_DensityAndPressureComputeShader;
 	ShaderProgram m_PressureForceComputeShader;
 	ShaderProgram m_ViscosityComputeShader;
@@ -113,7 +118,7 @@ private:
 	static glm::vec2 spikyKernelGradient(glm::vec2 r, float r2, float h, float h2, float coeff);
 	static float viscosityLaplacianKernel2D(float r2, float h, float h2, float coeff);
 	uint32_t getMaxForceNorm2();
-	unsigned int getPaddedCount();
+	unsigned int getNextPowerOfTwo(size_t num);
 
 
 	template <typename Callback>
@@ -175,7 +180,7 @@ private:
 		gpu.TensionCoefficient = p.TensionCoefficient;
 		gpu.Gravity = p.Gravity;
 		gpu.TimeStep = p.TimeStep;
-		gpu.Padding = 0.0f;
+		gpu.BoundaryParticleCount = 0.0f;
 
 		return gpu;
 	}

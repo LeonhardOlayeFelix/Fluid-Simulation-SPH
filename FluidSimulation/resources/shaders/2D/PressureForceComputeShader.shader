@@ -23,6 +23,22 @@ layout(std430, binding = 12) readonly buffer BoundaryPositionsBuffer
 {
 	vec2 boundaryPositions[];
 };
+layout(std430, binding = 14) readonly buffer FluidCellEntriesBuffer
+{
+	uvec2 fluidCellEntries[];
+};
+layout(std430, binding = 15) readonly buffer FluidCellStartsBuffer
+{
+	uint fluidCellStarts[];
+};
+layout(std430, binding = 16) readonly buffer BoundaryCellEntriesBuffer
+{
+	uvec2 boundaryCellEntries[];
+};
+layout(std430, binding = 17) readonly buffer BoundaryCellStartsBuffer
+{
+	uint boundaryCellStarts[];
+};
 
 const float PI = 3.14159265;
 
@@ -36,23 +52,29 @@ layout(std140, binding = 1) uniform FluidParameters
 	int   u_InfluencedByViscousForce;
 	int   u_ClampPressure;
 	int   u_FluidParticleCount;
-	float u_RestDensity;
+	int	  u_BoundaryParticleCount;
 
+	float u_RestDensity;
 	float u_ParticleSpacing;
 	float u_SmoothingRadius;
 	float u_ParticleMass;
-	float u_SurfaceTensionThreshold;
 
+	float u_SurfaceTensionThreshold;
 	float u_Stiffness;
 	float u_Viscosity;
 	float u_Gamma1;
-	float u_Gamma2;
 
+	float u_Gamma2;
 	float u_TensionCoefficient;
 	float u_Gravity;
 	float u_TimeStep;
-	float u_Padding;
 };
+
+float g_h;
+float g_h2;
+float g_coeff;
+vec2 fluidTerm;
+vec2 boundaryTerm;
 
 vec2 spikyKernelGradient(vec2 r, float r2, float h, float h2, float coeff)
 {
@@ -64,45 +86,46 @@ vec2 spikyKernelGradient(vec2 r, float r2, float h, float h2, float coeff)
 	return coeff * diff * diff * (r / dst);
 }
 
+void processFluidNeighbour(uint i, uint j)
+{
+	vec2 r = predictedPositions[i] - predictedPositions[j];
+	float r2 = dot(r, r);
+
+	float symmetrisedPressure = pressures[i] / (densities[i] * densities[i]) + pressures[j] / (densities[j] * densities[j]);
+
+	fluidTerm += symmetrisedPressure * spikyKernelGradient(r, r2, g_h, g_h2, g_coeff);
+}
+
+void processBoundaryNeighbour(uint i, uint j)
+{
+	vec2 r = predictedPositions[i] - boundaryPositions[j];
+	float r2 = dot(r, r);
+
+	boundaryTerm += spikyKernelGradient(r, r2, g_h, g_h2, g_coeff);
+}
+
+#include "SpatialHashCell.shader"
+#include "FluidNeighborSearch.shader"
+#include "BoundaryNeighborSearch.shader"
+
 void main()
 {
 	uint i = gl_GlobalInvocationID.x;
 
 	if (i >= u_FluidParticleCount) return;
 
-	float h = u_SmoothingRadius;
-	float h2 = h * h;
-	float h5 = h2 * h2 * h;
-	float coeff = -30.0 / (PI * h5);
+	g_h = u_SmoothingRadius;
+	g_h2 = g_h * g_h;
+	float h5 = g_h2 * g_h2 * g_h;
+	g_coeff = -30.0 / (PI * h5);
 	float particleMass = u_ParticleMass;
 
-	vec2 fluidTerm = vec2(0.0);
-
-	for (int j = 0; j < u_FluidParticleCount; j++)
-	{
-		vec2 r = predictedPositions[i] - predictedPositions[j];
-		float r2 = dot(r, r);
-
-		float symmetrisedPressure = pressures[i] / (densities[i] * densities[i]) + pressures[j] / (densities[j] * densities[j]);
-
-		fluidTerm += symmetrisedPressure * spikyKernelGradient(r, r2, h, h2, coeff);
-	}
-
+	fluidTerm = vec2(0.0);
+	forEachFluidNeighbour(i);
 	fluidTerm *= particleMass;
 
-	vec2 boundaryTerm = vec2(0.0);
-
-	if (u_InfluencedByBoundaryParticles != 0)
-	{
-		for (int j = 0; j < boundaryPositions.length(); j++)
-		{
-			vec2 r = predictedPositions[i] - boundaryPositions[j];
-			float r2 = dot(r, r);
-
-			boundaryTerm += spikyKernelGradient(r, r2, h, h2, coeff);
-		}
-	}
-
+	boundaryTerm = vec2(0.0);
+	if (u_InfluencedByBoundaryParticles != 0) forEachBoundaryNeighbour(i);
 	boundaryTerm *= pressures[i] * 2.0 * particleMass / (densities[i] * densities[i]);
 
 	pressureForceDensities[i] = densities[i] * (-fluidTerm - u_Gamma2 * boundaryTerm);

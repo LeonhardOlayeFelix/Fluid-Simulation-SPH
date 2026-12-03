@@ -11,9 +11,16 @@
 PhysicsSolver2D::PhysicsSolver2D(std::shared_ptr<PhysicsData2D> physicsState) : m_PhysicsData(physicsState)
 {
 	m_PredictedPropertiesComputeShader = ShaderProgram("resources/shaders/2D/PredictedPropertiesComputeShader.shader");
-	m_SpatialHashEntriesComputeShader = ShaderProgram("resources/shaders/2D/SpatialHashEntriesComputeShader.shader");
-	m_SpatialHashSortComputeShader = ShaderProgram("resources/shaders/2D/SpatialHashSortComputeShader.shader");
-	m_SpatialHashStartsComputeShader = ShaderProgram("resources/shaders/2D/SpatialHashStartsComputeShader.shader");
+
+	m_SpatialHashFluidEntriesComputeShader = ShaderProgram("resources/shaders/2D/SpatialHashFluidEntriesComputeShader.shader");
+	m_SpatialHashFluidSortComputeShader = ShaderProgram("resources/shaders/2D/SpatialHashFluidSortComputeShader.shader");
+	m_SpatialHashFluidStartsComputeShader = ShaderProgram("resources/shaders/2D/SpatialHashFluidStartsComputeShader.shader");
+
+	m_SpatialHashBoundaryEntriesComputeShader = ShaderProgram("resources/shaders/2D/SpatialHashBoundaryEntriesComputeShader.shader");
+	m_SpatialHashBoundarySortComputeShader = ShaderProgram("resources/shaders/2D/SpatialHashBoundarySortComputeShader.shader");
+	m_SpatialHashBoundaryStartsComputeShader = ShaderProgram("resources/shaders/2D/SpatialHashBoundaryStartsComputeShader.shader");
+
+
 	m_DensityAndPressureComputeShader = ShaderProgram("resources/shaders/2D/DensityAndPressureComputeShader.shader");
 	m_PressureForceComputeShader = ShaderProgram("resources/shaders/2D/PressureForceComputeShader.shader");
 	m_ViscosityComputeShader = ShaderProgram("resources/shaders/2D/ViscosityComputeShader.shader");
@@ -63,39 +70,60 @@ void PhysicsSolver2D::UpdateGPU(double timeStep)
 	uint32_t zero = 0;
 	m_StatisticsSSBO.UpdateSubData(0, &zero, sizeof(uint32_t));
 
-	unsigned int particleCount = (unsigned int)m_PhysicsData->FluidData.size();
-	unsigned int paddedParticleCount = getPaddedCount();
-	unsigned int groupCount = (particleCount + WorkGroupSize - 1) / WorkGroupSize; //ceiling function using only integer arithmetic.
-	unsigned int paddedGroupCount = (paddedParticleCount + WorkGroupSize - 1) / WorkGroupSize;
+	unsigned int fluidParticleCount = (unsigned int)m_PhysicsData->FluidData.size();
+	unsigned int fluidGroupCount = (fluidParticleCount + WorkGroupSize - 1) / WorkGroupSize; //ceiling function using only integer arithmetic.
+	unsigned int paddedFluidParticleCount = getNextPowerOfTwo(m_PhysicsData->FluidData.size());
+	unsigned int paddedFluidGroupCount = (paddedFluidParticleCount + WorkGroupSize - 1) / WorkGroupSize;
+
+	unsigned int boundaryParticleCount = (unsigned int)m_PhysicsData->BoundaryData.size();
+	unsigned int boundaryGroupCount = (boundaryParticleCount + WorkGroupSize - 1) / WorkGroupSize; //ceiling function using only integer arithmetic.
+	unsigned int paddedBoundaryParticleCount = getNextPowerOfTwo(m_PhysicsData->BoundaryData.size());
+	unsigned int paddedBoundaryGroupCount = (paddedBoundaryParticleCount + WorkGroupSize - 1) / WorkGroupSize;
 
 	BindGPUBuffers();
 
 	FluidParameters2DGPU gpuParameters = ToGPU(m_PhysicsData->FluidParameters);
 	gpuParameters.TimeStep = (float)timeStep;
-	gpuParameters.FluidParticleCount = (int)particleCount;
+	gpuParameters.FluidParticleCount = (int)fluidParticleCount;
+	gpuParameters.BoundaryParticleCount = m_PhysicsData->BoundaryData.size();
 	gpuParameters.Gravity = m_PhysicsData->FluidParameters.InfluencedByGravity ? Gravity : 0.0f;
 
 	m_FluidParametersUBO.SetData(&gpuParameters, sizeof(FluidParameters2DGPU), 0);
 	m_FluidParametersUBO.BindToPoint(1);
 
-	m_PredictedPropertiesComputeShader.DispatchCompute(groupCount, 1, 1);
+	m_PredictedPropertiesComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
 
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
-	m_SpatialHashEntriesComputeShader.SetUniform1i("u_PaddedCount", paddedParticleCount);
-	m_SpatialHashEntriesComputeShader.DispatchCompute(paddedGroupCount, 1, 1);
+	m_SpatialHashFluidEntriesComputeShader.SetUniform1i("u_PaddedCount", paddedFluidParticleCount);
+	m_SpatialHashFluidEntriesComputeShader.DispatchCompute(paddedFluidGroupCount, 1, 1);
+	m_SpatialHashBoundaryEntriesComputeShader.SetUniform1i("u_PaddedCount", paddedBoundaryParticleCount);
+	m_SpatialHashBoundaryEntriesComputeShader.DispatchCompute(paddedBoundaryGroupCount, 1, 1);
 
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
-	m_SpatialHashSortComputeShader.SetUniform1i("u_PaddedCount", paddedParticleCount);
+	m_SpatialHashFluidSortComputeShader.SetUniform1i("u_PaddedCount", paddedFluidParticleCount);
+	m_SpatialHashBoundarySortComputeShader.SetUniform1i("u_PaddedCount", paddedBoundaryParticleCount);
 
-	for (unsigned int k = 2; k <= paddedParticleCount; k <<= 1)
+	for (unsigned int k = 2; k <= paddedFluidParticleCount; k <<= 1)
 	{
 		for (unsigned int j = k >> 1; j > 0; j >>= 1) {
 
-			m_SpatialHashSortComputeShader.SetUniform1i("u_K", k);
-			m_SpatialHashSortComputeShader.SetUniform1i("u_J", j);
-			m_SpatialHashSortComputeShader.DispatchCompute(paddedGroupCount, 1, 1);
+			m_SpatialHashFluidSortComputeShader.SetUniform1i("u_K", k);
+			m_SpatialHashFluidSortComputeShader.SetUniform1i("u_J", j);
+			m_SpatialHashFluidSortComputeShader.DispatchCompute(paddedFluidGroupCount, 1, 1);
+
+			glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+		}
+	}
+
+	for (unsigned int k = 2; k <= paddedBoundaryParticleCount; k <<= 1)
+	{
+		for (unsigned int j = k >> 1; j > 0; j >>= 1) {
+
+			m_SpatialHashBoundarySortComputeShader.SetUniform1i("u_K", k);
+			m_SpatialHashBoundarySortComputeShader.SetUniform1i("u_J", j);
+			m_SpatialHashBoundarySortComputeShader.DispatchCompute(paddedBoundaryGroupCount, 1, 1);
 
 			glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 		}
@@ -103,17 +131,19 @@ void PhysicsSolver2D::UpdateGPU(double timeStep)
 
 	uint32_t empty = 0xFFFFFFFF;
 	m_FluidCellStartsSSBO.ClearData(&empty);
-	m_SpatialHashStartsComputeShader.DispatchCompute(groupCount, 1, 1);
+	m_BoundaryCellStartsSSBO.ClearData(&empty);
+	m_SpatialHashFluidStartsComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
+	m_SpatialHashBoundaryStartsComputeShader.DispatchCompute(boundaryGroupCount, 1, 1);
 
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
-	m_DensityAndPressureComputeShader.DispatchCompute(groupCount, 1, 1);
+	m_DensityAndPressureComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
 
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
-	m_PressureForceComputeShader.DispatchCompute(groupCount, 1, 1);
-	m_ViscosityComputeShader.DispatchCompute(groupCount, 1, 1);
-	m_SurfaceTensionComputeShader.DispatchCompute(groupCount, 1, 1);
+	m_PressureForceComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
+	m_ViscosityComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
+	m_SurfaceTensionComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
 
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
@@ -124,10 +154,9 @@ void PhysicsSolver2D::UpdateGPU(double timeStep)
 	m_IntegrationComputeShader.SetUniform1f("u_FluidParticleRadius", FluidParticleRadius);
 	m_IntegrationComputeShader.SetUniform1f("u_CollisionDampingFactor", CollisionDampingFactor);
 
-	m_IntegrationComputeShader.DispatchCompute(groupCount, 1, 1);
+	m_IntegrationComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
 
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
-
 
 }
 
@@ -166,9 +195,9 @@ void PhysicsSolver2D::InitialiseFluidGPUBuffers()
 	m_ResultantForceDensitiesSSBO =			ShaderStorageBuffer(fluidData.ResultantForceDensities);
 	m_DensitiesSSBO =						ShaderStorageBuffer(fluidData.Densities);
 	m_PressuresSSBO =						ShaderStorageBuffer(fluidData.Pressures);
-	m_FluidCellEntriesSSBO =				ShaderStorageBuffer::CreateEmpty(getPaddedCount() * 2 * sizeof(uint32_t));
+	m_FluidCellEntriesSSBO =				ShaderStorageBuffer::CreateEmpty(getNextPowerOfTwo(m_PhysicsData->FluidData.size()) * 2 * sizeof(uint32_t));
 	m_FluidCellStartsSSBO =					ShaderStorageBuffer::CreateEmpty(fluidData.size() * sizeof(uint32_t));
-
+	
 	GPUSSBOIDs& ids = m_PhysicsData->GPUSSBOIds;
 
 	ids.PositionsID =						m_PositionsSSBO.GetId();
@@ -181,18 +210,25 @@ void PhysicsSolver2D::InitialiseFluidGPUBuffers()
 	ids.SurfaceTensionForceDensitiesID =	m_SurfaceTensionForceDensitiesSSBO.GetId();
 	ids.ColorFieldGradientsID =				m_ColorFieldGradientsSSBO.GetId();
 	ids.ResultantForceDensitiesID =			m_ResultantForceDensitiesSSBO.GetId();
-	ids.DensitiesID =						m_DensitiesSSBO.GetId();
+	ids.DensitiesID =					 	m_DensitiesSSBO.GetId();
 	ids.PressuresID =						m_PressuresSSBO.GetId();
 	ids.FluidCellEntriesID =				m_FluidCellEntriesSSBO.GetId();
 	ids.FluidCellStartsID =					m_FluidCellStartsSSBO.GetId();
-
 }
 
 void PhysicsSolver2D::InitialiseBoundaryGPUBuffers()
 {
-	m_BoundaryPositionsSSBO = ShaderStorageBuffer(m_PhysicsData->BoundaryData.Positions);
+	BoundaryData2D& boundaryData = m_PhysicsData->BoundaryData;
 
-	m_PhysicsData->GPUSSBOIds.BoundaryPositionsID = m_BoundaryPositionsSSBO.GetId();
+	m_BoundaryPositionsSSBO = ShaderStorageBuffer(m_PhysicsData->BoundaryData.Positions);
+	m_BoundaryCellEntriesSSBO = ShaderStorageBuffer::CreateEmpty(getNextPowerOfTwo(m_PhysicsData->BoundaryData.size()) * 2 * sizeof(uint32_t));
+	m_BoundaryCellStartsSSBO = ShaderStorageBuffer::CreateEmpty(boundaryData.size() * sizeof(uint32_t));
+
+	GPUSSBOIDs& ids = m_PhysicsData->GPUSSBOIds;
+
+	ids.BoundaryPositionsID = m_BoundaryPositionsSSBO.GetId();
+	ids.BoundaryCellEntriesID = m_BoundaryCellEntriesSSBO.GetId();
+	ids.BoundaryCellStartsID = m_BoundaryCellStartsSSBO.GetId();
 }
 
 void PhysicsSolver2D::InitialiseStatisticsGPUBuffers()
@@ -220,6 +256,8 @@ void PhysicsSolver2D::BindGPUBuffers()
 	m_StatisticsSSBO.BindBase(SSBOBinding::Statistics);
 	m_FluidCellEntriesSSBO.BindBase(SSBOBinding::FluidCellEntries);
 	m_FluidCellStartsSSBO.BindBase(SSBOBinding::FluidCellStarts);
+	m_BoundaryCellEntriesSSBO.BindBase(SSBOBinding::BoundaryCellEntries);
+	m_BoundaryCellStartsSSBO.BindBase(SSBOBinding::BoundaryCellStarts);
 }
 
 void PhysicsSolver2D::WriteCPUIntoGPU()
@@ -908,10 +946,10 @@ uint32_t PhysicsSolver2D::getMaxForceNorm2()
 	return std::bit_cast<uint32_t>(max);
 }
 
-unsigned int PhysicsSolver2D::getPaddedCount()
+unsigned int PhysicsSolver2D::getNextPowerOfTwo(size_t num)
 {
 	size_t paddedCount = 1;
-	while (paddedCount < m_PhysicsData->FluidData.size())
+	while (paddedCount < num)
 		paddedCount *= 2;
 
 	return paddedCount;

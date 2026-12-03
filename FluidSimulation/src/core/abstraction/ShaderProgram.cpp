@@ -83,7 +83,19 @@ ShaderProgramSource ShaderProgram::ParseShaderProgram(const std::string& filepat
     std::stringstream ss[4];
 
     while (getline(stream, line)) {
-        if (line.find("#shader") != std::string::npos) {
+        if (line.find("#include") != std::string::npos)
+        {
+            size_t first = line.find('"');
+            size_t last = line.rfind('"');
+            std::string includeName = line.substr(first + 1, last - first - 1);
+
+            std::string directory = filepath.substr(0, filepath.find_last_of("/\\") + 1);
+            std::ifstream includeStream(directory + includeName);
+
+            ss[(int)type] << includeStream.rdbuf() << "\n";
+            continue;
+        }
+        else if (line.find("#shader") != std::string::npos) {
 
             if (line.find("vertex") != std::string::npos)
                 type = ShaderType::VERTEX;

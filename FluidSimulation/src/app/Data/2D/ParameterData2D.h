@@ -45,20 +45,20 @@ struct FluidParameters2DGPU {
 	int   InfluencedByViscousForce;
 	int   ClampPressure;
 	int   FluidParticleCount;
-	float RestDensity;
+	int	  BoundaryParticleCount;
 
+	float RestDensity;
 	float ParticleSpacing;
 	float SmoothingRadius;
 	float ParticleMass;
-	float SurfaceTensionThreshold;
 
+	float SurfaceTensionThreshold;
 	float Stiffness;
 	float Viscosity;
 	float Gamma1;
-	float Gamma2;
 
+	float Gamma2;
 	float TensionCoefficient;
 	float Gravity;
 	float TimeStep;
-	float Padding;
 };

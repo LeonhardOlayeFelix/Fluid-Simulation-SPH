@@ -19,6 +19,14 @@ layout(std430, binding = 10) readonly buffer DensitiesBuffer
 {
 	float densities[];
 };
+layout(std430, binding = 14) readonly buffer FluidCellEntriesBuffer
+{
+	uvec2 fluidCellEntries[];
+};
+layout(std430, binding = 15) readonly buffer FluidCellStartsBuffer
+{
+	uint fluidCellStarts[];
+};
 
 const float PI = 3.14159265;
 
@@ -32,23 +40,29 @@ layout(std140, binding = 1) uniform FluidParameters
 	int   u_InfluencedByViscousForce;
 	int   u_ClampPressure;
 	int   u_FluidParticleCount;
-	float u_RestDensity;
+	int	  u_BoundaryParticleCount;
 
+	float u_RestDensity;
 	float u_ParticleSpacing;
 	float u_SmoothingRadius;
 	float u_ParticleMass;
-	float u_SurfaceTensionThreshold;
 
+	float u_SurfaceTensionThreshold;
 	float u_Stiffness;
 	float u_Viscosity;
 	float u_Gamma1;
-	float u_Gamma2;
 
+	float u_Gamma2;
 	float u_TensionCoefficient;
 	float u_Gravity;
 	float u_TimeStep;
-	float u_Padding;
 };
+
+float g_h2;
+float g_gradientCoeff;
+float g_laplacianCoeff;
+vec2 gradientSummation;
+float laplacianSummation;
 
 vec2 poly6KernelGradient(vec2 r, float r2, float h2, float coeff)
 {
@@ -68,6 +82,18 @@ float poly6KernelLaplacian(float r2, float h2, float coeff)
 	return coeff * diff * (h2 - 3.0 * r2);
 }
 
+void processFluidNeighbour(uint i, uint j)
+{
+	vec2 r = predictedPositions[i] - predictedPositions[j];
+	float r2 = dot(r, r);
+
+	gradientSummation += (1.0 / densities[j]) * poly6KernelGradient(r, r2, g_h2, g_gradientCoeff);
+	laplacianSummation += (1.0 / densities[j]) * poly6KernelLaplacian(r2, g_h2, g_laplacianCoeff);
+}
+
+#include "SpatialHashCell.shader"
+#include "FluidNeighborSearch.shader"
+
 void main()
 {
 	uint i = gl_GlobalInvocationID.x;
@@ -82,22 +108,14 @@ void main()
 	}
 
 	float h = u_SmoothingRadius;
-	float h2 = h * h;
-	float h8 = h2 * h2 * h2 * h2;
-	float gradientCoeff = -24.0 / (PI * h8);
-	float laplacianCoeff = -48.0 / (PI * h8);
+	g_h2 = h * h;
+	float h8 = g_h2 * g_h2 * g_h2 * g_h2;
+	g_gradientCoeff = -24.0 / (PI * h8);
+	g_laplacianCoeff = -48.0 / (PI * h8);
 
-	vec2 gradientSummation = vec2(0.0);
-	float laplacianSummation = 0.0;
-
-	for (int j = 0; j < u_FluidParticleCount; j++)
-	{
-		vec2 r = predictedPositions[i] - predictedPositions[j];
-		float r2 = dot(r, r);
-
-		gradientSummation += (1.0 / densities[j]) * poly6KernelGradient(r, r2, h2, gradientCoeff);
-		laplacianSummation += (1.0 / densities[j]) * poly6KernelLaplacian(r2, h2, laplacianCoeff);
-	}
+	gradientSummation = vec2(0.0);
+	laplacianSummation = 0.0;
+	forEachFluidNeighbour(i);
 
 	vec2 colorFieldGradient = u_ParticleMass * gradientSummation;
 	float colorFieldLaplacian = u_ParticleMass * laplacianSummation;
