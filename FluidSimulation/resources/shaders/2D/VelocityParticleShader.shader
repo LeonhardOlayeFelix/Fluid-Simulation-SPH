@@ -18,6 +18,7 @@ layout(std430, binding = 2) readonly buffer VelocitiesBuffer
     vec2 velocities[];
 };
 
+
 uniform float u_BallRadius;
 uniform float u_MaxVelocitySize;
 

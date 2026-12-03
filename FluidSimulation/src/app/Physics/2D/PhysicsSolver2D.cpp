@@ -88,9 +88,18 @@ void PhysicsSolver2D::UpdateGPU(double timeStep)
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
 	m_SpatialHashSortComputeShader.SetUniform1i("u_PaddedCount", paddedParticleCount);
-	m_SpatialHashSortComputeShader.DispatchCompute(paddedGroupCount, 1, 1);
 
-	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+	for (unsigned int k = 2; k <= paddedParticleCount; k <<= 1)
+	{
+		for (unsigned int j = k >> 1; j > 0; j >>= 1) {
+
+			m_SpatialHashSortComputeShader.SetUniform1i("u_K", k);
+			m_SpatialHashSortComputeShader.SetUniform1i("u_J", j);
+			m_SpatialHashSortComputeShader.DispatchCompute(paddedGroupCount, 1, 1);
+
+			glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+		}
+	}
 
 	uint32_t empty = 0xFFFFFFFF;
 	m_FluidCellStartsSSBO.ClearData(&empty);

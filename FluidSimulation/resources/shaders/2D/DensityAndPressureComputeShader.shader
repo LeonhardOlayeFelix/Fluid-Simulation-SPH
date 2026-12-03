@@ -19,6 +19,10 @@ layout(std430, binding = 11) buffer PressuresBuffer
 {
 	float pressures[];
 };
+layout(std430, binding = 14) buffer FluidCellEntriesBuffer
+{
+	uvec2 fluidCellEntries[];
+};
 
 const float PI = 3.14159265;
 

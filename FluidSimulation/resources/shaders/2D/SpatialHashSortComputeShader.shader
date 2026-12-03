@@ -9,8 +9,39 @@ layout(std430, binding = 14) buffer FluidCellEntriesBuffer
 };
 
 uniform int u_PaddedCount;
+uniform int u_K;
+uniform int u_J;
 
 void main() 
 {
+	uint i = gl_GlobalInvocationID.x;
 
+    if (i >= u_PaddedCount) return;
+
+    uint j = uint(u_J);
+    uint k = uint(u_K);
+
+	uint ij = i ^ j;
+
+    if (ij > i)
+    {
+        if ((i & k) == 0)
+        {
+            if (fluidCellEntries[i].x > fluidCellEntries[ij].x)
+            {
+                uvec2 temp = fluidCellEntries[i];
+                fluidCellEntries[i] = fluidCellEntries[ij];
+                fluidCellEntries[ij] = temp;
+            }
+        }
+        else
+        {
+            if (fluidCellEntries[i].x < fluidCellEntries[ij].x)
+            {
+                uvec2 temp = fluidCellEntries[i];
+                fluidCellEntries[i] = fluidCellEntries[ij];
+                fluidCellEntries[ij] = temp;
+            }
+        }
+    }
 }

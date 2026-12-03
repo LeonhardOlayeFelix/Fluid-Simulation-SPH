@@ -15,7 +15,6 @@ layout(std430, binding = 15) buffer FluidCellStartsBuffer
 {
 	uint fluidCellStarts[];
 };
-
 layout(std140, binding = 1) uniform FluidParameters
 {
 	int   u_InfluencedByBoundaryParticles;
