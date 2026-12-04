@@ -19,19 +19,19 @@ struct FluidParameters2D {
 
 	bool ClampPressure = true;
 
-	int FluidParticleCount = 50'000;
+	int FluidParticleCount = 20'000;
 
 	float RestDensity = 6.0;
-	float ParticleSpacing = 5.0;
+	float ParticleSpacing = 6.5;
 	float SmoothingRadius{ 25 };
 	float ParticleMass = RestDensity * ParticleSpacing * ParticleSpacing;
 	float SurfaceTensionThreshold = 0.75 / SmoothingRadius;
 
 	float Stiffness = 1'300'000.0f;
-	float Viscosity = 10000;
+	float Viscosity = 4'000;
 	float Gamma1 = 0;
 	float Gamma2 = 0;
-	float TensionCoefficient = 4000000;
+	float TensionCoefficient = 500'000;
 	float Gravity = 0;
 	float TimeStep = 0;
 };

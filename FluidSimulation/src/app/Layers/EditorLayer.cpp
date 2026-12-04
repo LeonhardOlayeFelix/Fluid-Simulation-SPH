@@ -118,7 +118,7 @@ void EditorLayer::DrawSimulationControlsControlPanel()
         ImGui::SeparatorText("Coefficients");
         ImGui::DragFloat("Stiffness (k)", &fluidParameters.Stiffness, 1000, 1000, 10000000);
         ImGui::DragFloat("Viscosity (v)", &fluidParameters.Viscosity, 1000, 0, 10000000);
-        ImGui::DragFloat("Tension (o)", &fluidParameters.TensionCoefficient, 1, 0, 10000000);
+        ImGui::DragFloat("Tension (o)", &fluidParameters.TensionCoefficient, 1000, 0, 10000000);
 
         ImGui::SeparatorText("Other ");
         bool changedRestDensity = ImGui::DragFloat("Rest Density (p0)", &fluidParameters.RestDensity, 1, 1.0, 100.0);
