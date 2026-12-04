@@ -8,7 +8,7 @@ class PhysicsSolver2D;
 class PhysicsLayer2D : public Layer
 {
 public:
-	PhysicsLayer2D(std::shared_ptr<PhysicsData2D> initialState, double fixedTimeStep = 1.0 / 240.0);
+	PhysicsLayer2D(std::shared_ptr<PhysicsData2D> initialState, double fixedTimeStep = 1.0 / 280);
 
 	~PhysicsLayer2D();
 

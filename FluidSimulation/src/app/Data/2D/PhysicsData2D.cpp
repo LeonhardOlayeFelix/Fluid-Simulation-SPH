@@ -12,12 +12,18 @@ void PhysicsData2D::OrganiseFluidParticles(int count, float spacing)
     float gridWidth = (sideLength - 1) * spacing;
     glm::vec2 origin = centre - glm::vec2(gridWidth / 2.0f);
 
+    std::mt19937 rng(12345);
+    std::uniform_real_distribution<float> jitterDistribution(-1.0f, 1.0f);
+    float jitterScale = 0.02f * spacing;
+
     for (int i = 0; i < count; i++) {
         int row = i / sideLength;
         int col = i % sideLength;
 
         glm::vec2 position{ origin.x + col * spacing, origin.y + row * spacing};
-        fluidData.Positions[i] = position;
+        glm::vec2 jitter{ jitterDistribution(rng), jitterDistribution(rng) };
+
+        fluidData.Positions[i] = position + jitterScale * jitter;
 
     }
 
