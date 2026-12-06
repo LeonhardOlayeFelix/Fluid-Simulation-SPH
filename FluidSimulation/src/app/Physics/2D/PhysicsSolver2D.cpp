@@ -226,6 +226,7 @@ void PhysicsSolver2D::InitialiseBoundaryGPUBuffers()
 
 	GPUSSBOIDs& ids = m_PhysicsData->GPUSSBOIds;
 
+
 	ids.BoundaryPositionsID = m_BoundaryPositionsSSBO.GetId();
 	ids.BoundaryCellEntriesID = m_BoundaryCellEntriesSSBO.GetId();
 	ids.BoundaryCellStartsID = m_BoundaryCellStartsSSBO.GetId();
