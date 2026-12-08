@@ -1,8 +1,9 @@
 #include "RenderLayer3D.h"
+#include "../../Application.h"
 
 RenderLayer3D::RenderLayer3D(std::shared_ptr<SceneData3D> sceneData) : m_SceneData(sceneData)
 {
-	Primitive spherePrimitive = Primitives::Sphere(36);
+	Primitive spherePrimitive = Primitives::Sphere(100);
 	Primitive squarePrimitive = Primitives::NDCQuad();
 
 	m_SphereVbo = VertexBuffer(spherePrimitive);
@@ -37,6 +38,32 @@ void RenderLayer3D::OnUpdate(double ts)
 {
 	if (m_SceneData->ImGuiViewportSizeChanged)
 		OnGuiViewportSizeChanged();
+
+	std::shared_ptr<Window> window = Application::Get()->GetWindow();
+
+	GLFWwindow* handle = window->Handle();
+
+	if (glfwGetKey(handle, GLFW_KEY_W) == GLFW_PRESS)
+		m_Camera.ProcessKeyboard(CameraMovement::FORWARD, ts);
+	if (glfwGetKey(handle, GLFW_KEY_S) == GLFW_PRESS)
+		m_Camera.ProcessKeyboard(CameraMovement::BACKWARD, ts);
+	if (glfwGetKey(handle, GLFW_KEY_A) == GLFW_PRESS)
+		m_Camera.ProcessKeyboard(CameraMovement::LEFT, ts);
+	if (glfwGetKey(handle, GLFW_KEY_D) == GLFW_PRESS)
+		m_Camera.ProcessKeyboard(CameraMovement::RIGHT, ts);
+	if (glfwGetKey(handle, GLFW_KEY_SPACE) == GLFW_PRESS)
+		m_Camera.ProcessKeyboard(CameraMovement::UP, ts);
+	if (glfwGetKey(handle, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
+		m_Camera.ProcessKeyboard(CameraMovement::DOWN, ts);
+	if (glfwGetKey(handle, GLFW_KEY_J))
+		m_Camera.ProcessMouseMovement(-500 * ts, 0);
+	if (glfwGetKey(handle, GLFW_KEY_L))
+		m_Camera.ProcessMouseMovement(500 * ts, 0);
+	if (glfwGetKey(handle, GLFW_KEY_I))
+		m_Camera.ProcessMouseMovement(0, 500 * ts);
+	if (glfwGetKey(handle, GLFW_KEY_K))
+		m_Camera.ProcessMouseMovement(0, -500 * ts);
+	
 }
 
 void RenderLayer3D::OnRender()
@@ -44,6 +71,8 @@ void RenderLayer3D::OnRender()
 	BeginFrame();
 
 	ReadSceneData();
+
+	m_MatricesUbo.SetData(glm::value_ptr(m_Camera.GetViewMatrix()), sizeof(glm::mat4), 0);
 
 	m_TestShader.SetUniformMat4f("u_Model", glm::mat4(1));
 	RenderCommand::DrawElements(m_SphereVao, m_TestShader);
@@ -89,10 +118,7 @@ void RenderLayer3D::OnGuiViewportSizeChanged()
 		m_MatricesUbo.SetData(glm::value_ptr(m_Camera.GetPerspectiveMatrix()), sizeof(glm::mat4), sizeof(glm::mat4));
 	}
 
-	BoundingBox2D& viewportDomain = m_SceneData->Viewport;
-
-	viewportDomain = BoundingBox2D({ 0, 0 }, { width, height });
-
+	m_SceneData->Viewport = BoundingBox2D({ 0, 0 }, { width, height });
 
 	glViewport(0, 0, width, height);
 	m_RenderFbo.Resize(width, height);

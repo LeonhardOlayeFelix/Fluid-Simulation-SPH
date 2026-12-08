@@ -25,6 +25,8 @@ Application::Application(ApplicationSpec appSpec) : m_AppSpec(appSpec)
     m_PhysicsLayer3D = std::make_shared<PhysicsLayer3D>(m_SceneData->Get3D()->PhysicsData3D);
     m_RenderLayer3D = std::make_shared<RenderLayer3D>(m_SceneData->Get3D());
     m_EditorLayer = std::make_shared<EditorLayer>(m_SceneData);
+
+    RenderCommand::Init();
 }
 
 void Application::Run()
