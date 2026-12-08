@@ -26,7 +26,7 @@ public:
 
 	inline static float MetersGravity = -9.81;
 	inline static float PixelsPerMeter = 102;
-	inline static float Gravity = MetersGravity * PixelsPerMeter;
+	inline static float Gravity = MetersGravity * PixelsPerMeter * 2;
 	inline static float CollisionDampingFactor = 0.6;
 	inline static float FluidParticleRadius = 3;
 	inline static float BoundaryParticleRadius = 3;

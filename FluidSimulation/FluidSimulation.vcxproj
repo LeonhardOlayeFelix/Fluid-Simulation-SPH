@@ -90,6 +90,16 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="EditorLayer3D.cpp" />
+    <ClCompile Include="src\app\Layers\3D\PhysicsLayer3D.cpp" />
+    <ClCompile Include="src\app\Physics\3D\PhysicsSolver3D.cpp" />
+    <ClCompile Include="src\app\Data\3D\ParticleData3D.cpp" />
+    <ClCompile Include="src\app\Data\3D\BoundingBox3D.h" />
+    <ClCompile Include="src\app\Data\3D\PhysicsData3D.cpp" />
+    <ClCompile Include="src\app\Data\3D\SceneData3D.cpp" />
+    <ClCompile Include="src\app\Data\AllSceneData.cpp" />
+    <ClCompile Include="src\app\Layers\3D\RenderLayer3D.cpp" />
+    <ClCompile Include="src\core\abstraction\Camera.cpp" />
     <ClCompile Include="src\core\abstraction\ShaderStorageBuffer.cpp" />
     <ClCompile Include="src\app\Physics\2D\PhysicsSolver2D.cpp" />
     <ClCompile Include="src\app\Layers\EditorLayer.cpp" />
@@ -125,6 +135,15 @@
     <ClCompile Include="src\app\Window.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="EditorLayer3D.h" />
+    <ClInclude Include="src\app\Layers\3D\PhysicsLayer3D.h" />
+    <ClInclude Include="src\app\Physics\3D\PhysicsSolver3D.h" />
+    <ClInclude Include="src\app\Data\3D\ParticleData3D.h" />
+    <ClInclude Include="src\app\Data\3D\PhysicsData3D.h" />
+    <ClInclude Include="src\app\Data\3D\SceneData3D.h" />
+    <ClInclude Include="src\app\Data\AllSceneData.h" />
+    <ClInclude Include="src\app\Layers\3D\RenderLayer3D.h" />
+    <ClInclude Include="src\core\abstraction\Camera.h" />
     <ClInclude Include="src\core\abstraction\ShaderStorageBuffer.h" />
     <ClInclude Include="src\app\Data\2D\BoundingBox2D.h" />
     <ClInclude Include="src\app\Data\2D\ParameterData2D.h" />

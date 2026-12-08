@@ -23,6 +23,7 @@ const float SENSITIVITY = 0.2f;
 const float ZOOM = 80.0f;
 const float NEARPLANE = 0.1f;
 const float FARPLANE = 1000.0f;
+const float ASPECT = 1920.0f / 1080.0f;
 const glm::vec3 E1 = glm::vec3(1.0f, 0.0f, 0.0f);
 const glm::vec3 E2 = glm::vec3(0.0f, 1.0f, 0.0f);
 const glm::vec3 E3 = glm::vec3(0.0f, 0.0f, 1.0f);
@@ -43,6 +44,7 @@ class Camera {
 		float Fov{};
 		float Near{};
 		float Far{};
+		float Aspect{};
 
 	public:
 		Camera(glm::vec3 position = E3, glm::vec3 up = E2, float yaw = YAW, float pitch = PITCH);

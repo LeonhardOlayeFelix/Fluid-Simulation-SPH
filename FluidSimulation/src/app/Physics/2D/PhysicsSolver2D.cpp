@@ -47,6 +47,7 @@ void PhysicsSolver2D::Update(double timeStep)
 	{
 		InitialiseBoundaryGPUBuffers();
 		updateGammaCorrectionCoefficients();
+		updateBoundaryParticleSpatialHashGrid();
 	}
 
 	bool running = m_PhysicsData->FluidParameters.SimulationRunning && m_PhysicsData->FluidData.size() > 0;

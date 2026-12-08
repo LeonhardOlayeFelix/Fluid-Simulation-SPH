@@ -29,7 +29,7 @@ public:
 	inline unsigned int GetFrameBufferTextureId() { return m_ResolveFbo.GetColorTexture().GetId(); };
 	void OnGuiViewportSizeChanged();
 	void DrawFluidParticles();
-	void DrawBoundaryParticles(const BoundaryData2D& boundaryParticles);
+	void DrawBoundaryParticles();
 	void DrawForceArrows();
 	void DrawKernelRadiusFallOff(int specimenIndex);
 	void DrawKernelRadiusOutline(int specimenIndex);

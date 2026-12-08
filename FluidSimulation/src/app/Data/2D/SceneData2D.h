@@ -17,7 +17,7 @@ enum class FluidParticleShaderTypes {
 struct SceneData2D
 {
 
-	std::shared_ptr<PhysicsData2D> PhysicsData;
+	std::shared_ptr<PhysicsData2D> PhysicsData2D;
 
 	BoundingBox2D Viewport;
 
@@ -34,7 +34,6 @@ struct SceneData2D
 	int SpecimenIndex = 0;
 
 	unsigned int FramebufferTextureId{};
-	unsigned int FramebufferTextureId2{};
 
 	float VMax = 100;
 

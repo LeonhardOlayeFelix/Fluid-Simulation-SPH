@@ -16,9 +16,14 @@ Application::Application(ApplicationSpec appSpec) : m_AppSpec(appSpec)
     initWindow();
     initImGui();
 
-    m_SceneData = std::make_shared<SceneData2D>();
-    m_PhysicsLayer = std::make_shared<PhysicsLayer2D>(m_SceneData->PhysicsData);
-    m_RenderLayer = std::make_shared<RenderLayer2D>(m_SceneData);
+
+    m_SceneData = std::make_shared<AllSceneData>();
+
+    m_PhysicsLayer2D = std::make_shared<PhysicsLayer2D>(m_SceneData->Get2D()->PhysicsData2D);
+    m_RenderLayer2D = std::make_shared<RenderLayer2D>(m_SceneData->Get2D());
+
+    m_PhysicsLayer3D = std::make_shared<PhysicsLayer3D>(m_SceneData->Get3D()->PhysicsData3D);
+    m_RenderLayer3D = std::make_shared<RenderLayer3D>(m_SceneData->Get3D());
     m_EditorLayer = std::make_shared<EditorLayer>(m_SceneData);
 }
 
@@ -31,13 +36,16 @@ void Application::Run()
         double timeStep = GetTime() - lastFrame;
         lastFrame = GetTime();
 
-        m_PhysicsLayer->OnUpdate(timeStep);
-        m_RenderLayer->OnUpdate(timeStep);
+        m_PhysicsLayer2D->OnUpdate(timeStep);
+        m_PhysicsLayer3D->OnUpdate(timeStep);
+        m_RenderLayer2D->OnUpdate(timeStep);
+        m_RenderLayer3D->OnUpdate(timeStep);
         m_EditorLayer->OnUpdate(timeStep);
 
         glClear(GL_COLOR_BUFFER_BIT);
 
-        m_RenderLayer->OnRender();
+        m_RenderLayer2D->OnRender();
+        m_RenderLayer3D->OnRender();
         m_EditorLayer->OnRender();
 
         m_Window->Update();

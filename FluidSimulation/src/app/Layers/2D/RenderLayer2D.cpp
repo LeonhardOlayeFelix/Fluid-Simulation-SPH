@@ -82,8 +82,8 @@ void RenderLayer2D::OnRender()
 
     BindGPUBuffers();
 
-    FluidData2D& fluidData = m_SceneData->PhysicsData->FluidData;
-    BoundaryData2D& boundaryData = m_SceneData->PhysicsData->BoundaryData;
+    FluidData2D& fluidData = m_SceneData->PhysicsData2D->FluidData;
+    BoundaryData2D& boundaryData = m_SceneData->PhysicsData2D->BoundaryData;
 
     if (!fluidData.empty())
     {
@@ -102,12 +102,12 @@ void RenderLayer2D::OnRender()
 
     if (m_SceneData->ShowParticleDomain) 
     {
-        DrawBoundingBox(m_SceneData->PhysicsData->BoundaryParameters.ParticleDomain);
+        DrawBoundingBox(m_SceneData->PhysicsData2D->BoundaryParameters.ParticleDomain);
     }
 
     if (m_SceneData->ShowBoundaryParticles) 
     {
-        DrawBoundaryParticles(boundaryData);
+        DrawBoundaryParticles();
     }
 
     EndFrame();
@@ -134,7 +134,7 @@ void RenderLayer2D::OnRender()
 void RenderLayer2D::DrawKernelRadiusFallOff(int specimenIndex)
 {
     m_KernelRadiusFallOffShader.SetUniform1i("u_SpecimenIndex", specimenIndex);
-    m_KernelRadiusFallOffShader.SetUniform1i("u_H", m_SceneData->PhysicsData->FluidParameters.SmoothingRadius);
+    m_KernelRadiusFallOffShader.SetUniform1i("u_H", m_SceneData->PhysicsData2D->FluidParameters.SmoothingRadius);
 
     RenderCommand::DrawElements(m_QuadVao, m_KernelRadiusFallOffShader);
 }
@@ -142,7 +142,7 @@ void RenderLayer2D::DrawKernelRadiusFallOff(int specimenIndex)
 void RenderLayer2D::DrawKernelRadiusOutline(int specimenIndex)
 {
     m_KernelRadiusOutlineShader.SetUniform1i("u_SpecimenIndex", specimenIndex);
-    m_KernelRadiusOutlineShader.SetUniform1i("u_H", m_SceneData->PhysicsData->FluidParameters.SmoothingRadius);
+    m_KernelRadiusOutlineShader.SetUniform1i("u_H", m_SceneData->PhysicsData2D->FluidParameters.SmoothingRadius);
 
     RenderCommand::DrawElements(m_QuadVao, m_KernelRadiusOutlineShader);
 }
@@ -161,7 +161,7 @@ void RenderLayer2D::DrawBoundingBox(BoundingBox2D box)
 
 void RenderLayer2D::DrawForceArrows()
 {
-    const FluidData2D& fluidData = m_SceneData->PhysicsData->FluidData;
+    const FluidData2D& fluidData = m_SceneData->PhysicsData2D->FluidData;
 
     m_ArrowShader.SetUniform1f("u_ArrowLengthMax", m_SceneData->ArrowLengthMax);
     m_ArrowShader.SetUniform1f("u_ArrowWidth", m_SceneData->ArrowWidth);
@@ -172,7 +172,7 @@ void RenderLayer2D::DrawForceArrows()
 
 void RenderLayer2D::DrawFluidParticles()
 {
-    const FluidData2D& fluidData = m_SceneData->PhysicsData->FluidData;
+    const FluidData2D& fluidData = m_SceneData->PhysicsData2D->FluidData;
 
     ShaderProgram& shader = selectFluidParticleShader();
 
@@ -181,11 +181,13 @@ void RenderLayer2D::DrawFluidParticles()
     RenderCommand::DrawElementsInstanced(m_CircleVao, shader, fluidData.size());
 }
 
-void RenderLayer2D::DrawBoundaryParticles(const BoundaryData2D& boundaryParticles)
+void RenderLayer2D::DrawBoundaryParticles()
 {
+    const BoundaryData2D& boundaryData = m_SceneData->PhysicsData2D->BoundaryData;
+
     m_BoundaryParticleShader.SetUniform1f("u_BallRadius", PhysicsSolver2D::BoundaryParticleRadius);
 
-    RenderCommand::DrawElementsInstanced(m_BoundaryCircleVao, m_BoundaryParticleShader, boundaryParticles.size());
+    RenderCommand::DrawElementsInstanced(m_BoundaryCircleVao, m_BoundaryParticleShader, boundaryData.size());
 
 }
 
@@ -204,7 +206,6 @@ void RenderLayer2D::EndFrame()
 void RenderLayer2D::WriteSceneData()
 {
     m_SceneData->FramebufferTextureId = m_ResolveFbo.GetColorTexture().GetId();
-    m_SceneData->FramebufferTextureId2 = m_ResolveFbo2.GetColorTexture().GetId();
 
 }
 
@@ -215,7 +216,7 @@ void RenderLayer2D::ReadSceneData()
 
 void RenderLayer2D::BindGPUBuffers()
 {
-    const GPUSSBOIDs& ids = m_SceneData->PhysicsData->GPUSSBOIds;
+    const GPUSSBOIDs& ids = m_SceneData->PhysicsData2D->GPUSSBOIds;
 
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::Positions, ids.PositionsID);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::PredictedPositions, ids.PredictedPositionsID);
@@ -250,8 +251,8 @@ ShaderProgram& RenderLayer2D::selectFluidParticleShader()
 
 void RenderLayer2D::setFluidParticleShaderUniforms(ShaderProgram& shader)
 {
-    const FluidParameters2D& fluidParameters = m_SceneData->PhysicsData->FluidParameters;
-    const FluidData2D& fluidData = m_SceneData->PhysicsData->FluidData;
+    const FluidParameters2D& fluidParameters = m_SceneData->PhysicsData2D->FluidParameters;
+    const FluidData2D& fluidData = m_SceneData->PhysicsData2D->FluidData;
     const float ballRadius = m_SceneData->MatchBallSizeToSpacing ? fluidParameters.ParticleSpacing / 2 : PhysicsSolver2D::FluidParticleRadius;
     size_t specimenIndex = std::min((size_t)m_SceneData->SpecimenIndex, fluidData.size() - 1);
 
@@ -298,7 +299,7 @@ void RenderLayer2D::OnGuiViewportSizeChanged()
     int width = m_SceneData->ContentRegionAvailValue.x;
     int height = m_SceneData->ContentRegionAvailValue.y;
 
-    PhysicsData2D& state = *m_SceneData->PhysicsData;
+    PhysicsData2D& state = *m_SceneData->PhysicsData2D;
 
     float d = state.FluidParameters.ParticleSpacing;
 
@@ -319,9 +320,9 @@ void RenderLayer2D::OnGuiViewportSizeChanged()
     m_MatricesUbo.SetData(glm::value_ptr(newProjectionMatrix), sizeof(glm::mat4), 0);
 
     if (!state.FluidParameters.SimulationRunning && m_SceneData->InGridFormation)
-        m_SceneData->PhysicsData->OrganiseFluidParticles(state.FluidParameters.FluidParticleCount, d);
+        m_SceneData->PhysicsData2D->OrganiseFluidParticles(state.FluidParameters.FluidParticleCount, d);
 
-    m_SceneData->PhysicsData->OrganiseBoundaryParticles();
+    m_SceneData->PhysicsData2D->OrganiseBoundaryParticles();
 
     OnRender();
     m_SceneData->ImGuiViewportSizeChanged = false;
