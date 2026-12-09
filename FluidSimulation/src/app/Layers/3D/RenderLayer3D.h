@@ -29,37 +29,42 @@ public:
 	inline unsigned int GetFrameBufferTextureId() { return m_ResolveFbo.GetColorTexture().GetId(); };
 	void DrawFluidParticles();
 	void DrawBoundaryParticles();
+	void DrawBoundingBox(const BoundingBox3D& box);
 
 	//Events
 	void OnGuiViewportSizeChanged();
 
-
+private:
+	ShaderProgram& selectFluidParticleShader();
+	void setFluidParticleShaderUniforms(ShaderProgram& shader);
+	void processCameraInput(double ts);
 
 private:
 	std::shared_ptr<SceneData3D> m_SceneData;
 
 	Camera m_Camera;
 
-	VertexArray m_SphereVao;
-	VertexArray m_BoundaryCircleVao;
+	// one camera-facing quad per particle, shaded as a sphere in the fragment shader
 	VertexArray m_QuadVao;
-	VertexArray m_ArrowVao;
-
-	VertexBuffer m_SphereVbo;
-	VertexBuffer m_BoundaryCircleVbo;
 	VertexBuffer m_QuadVbo;
-	VertexBuffer m_ArrowVbo;
-
-	IndexBuffer m_SphereIbo;
-	IndexBuffer m_BoundaryCircleIbo;
 	IndexBuffer m_QuadIbo;
-	IndexBuffer m_ArrowIbo;
+
+	// no vertex data: the bounding box shader builds its lines from gl_VertexID
+	unsigned int m_EmptyVao = 0;
 
 	FrameBuffer m_RenderFbo;
 	FrameBuffer m_ResolveFbo;
 
-	ShaderProgram m_TestShader;
+	//particle shaders
+	ShaderProgram m_PlainParticleShader;
+	ShaderProgram m_SpecimenParticleShader;
+	ShaderProgram m_VelocityParticleShader;
+	ShaderProgram m_SurfaceParticleShader;
+	ShaderProgram m_BoundaryParticleShader;
+
+	ShaderProgram m_BoundingBoxOutlineShader;
 
 	UniformBuffer m_MatricesUbo;
-};
 
+	static constexpr unsigned int MatricesBindingPoint = 2; // 0 is the 2D projection, 1 is FluidParameters
+};

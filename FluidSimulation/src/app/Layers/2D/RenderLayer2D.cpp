@@ -112,21 +112,6 @@ void RenderLayer2D::OnRender()
 
     EndFrame();
 
-    m_RenderFbo2.Bind();
-    RenderCommand::Clear();
-
-    /*m_ComputeShader.SetUniform1f("u_Time", glfwGetTime());
-    m_ComputeShader.DispatchCompute(m_Texture1.GetWidth(), m_Texture1.GetHeight(), 1);
-
-    RenderCommand::PlaceMemoryBarrier(GL_ALL_BARRIER_BITS);
-
-    m_TestingShader.SetUniformMat4f("u_Model", m_SceneData->Viewport.GetCopyScaledAboutCentre(0.6).ndcTransform());
-    m_TestingShader.SetUniform1i("u_Tex", 0);
-    RenderCommand::DrawElements(m_QuadVao, m_TestingShader);*/
-
-    m_RenderFbo2.Blit(m_ResolveFbo2);
-    m_RenderFbo2.Unbind();
-
     WriteSceneData();
 
 }

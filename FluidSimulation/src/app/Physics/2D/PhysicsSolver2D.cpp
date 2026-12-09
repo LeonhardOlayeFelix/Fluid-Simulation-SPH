@@ -5,6 +5,7 @@
 
 #include "PhysicsSolver2D.h"
 #include "../../Data/2D/ParticleData2D.h"
+#include "../../Data/2D/PhysicsData2D.h"
 
 
 

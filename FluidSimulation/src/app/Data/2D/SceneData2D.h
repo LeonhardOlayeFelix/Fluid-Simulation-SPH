@@ -5,14 +5,7 @@
 #include <memory>
 #include "PhysicsData2D.h"
 #include "BoundingBox2D.h"
-
-enum class FluidParticleShaderTypes {
-	PlainShader,
-	SpecimenShader,
-	VelocityShader,
-	SurfaceTensionShader,
-};
-
+#include "../FluidParticleShaderTypes.h"
 
 struct SceneData2D
 {

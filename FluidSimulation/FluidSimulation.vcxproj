@@ -136,6 +136,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="EditorLayer3D.h" />
+    <ClInclude Include="src\app\Data\3D\ParameterData3D.h" />
+    <ClInclude Include="src\app\Data\FluidParticleShaderTypes.h" />
+    <ClInclude Include="src\app\Data\GPUBuffers.h" />
     <ClInclude Include="src\app\Layers\3D\PhysicsLayer3D.h" />
     <ClInclude Include="src\app\Physics\3D\PhysicsSolver3D.h" />
     <ClInclude Include="src\app\Data\3D\ParticleData3D.h" />

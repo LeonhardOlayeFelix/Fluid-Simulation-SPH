@@ -11,7 +11,7 @@ void RenderCommand::Init()
 	glEnable(GL_BLEND);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_MULTISAMPLE);
-	glClearColor(0.5, 0.5, 0.5, 1.0f);
+	glClearColor(0.2, 0.2, 0.2, 1.0f);
 }
 
 void RenderCommand::DrawElements(const VertexArray & vao, const ShaderProgram & shader)
