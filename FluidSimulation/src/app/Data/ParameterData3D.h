@@ -33,7 +33,7 @@ struct FluidParameters3D {
 	float Viscosity = 2.7f;            
 	float Gamma1 = 0;
 	float Gamma2 = 0;
-	float TensionCoefficient = 8.0f;   
+	float TensionCoefficient = 3.0f;   
 	float Gravity = 0;
 	float TimeStep = 0;
 };
