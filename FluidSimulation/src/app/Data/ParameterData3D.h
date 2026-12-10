@@ -30,7 +30,7 @@ struct FluidParameters3D {
 	float SurfaceTensionThreshold = 0.75f / SmoothingRadius;                               
 
 	float Stiffness = 9.3f;             
-	float Viscosity = 10.0f;            
+	float Viscosity = 2.7f;            
 	float Gamma1 = 0;
 	float Gamma2 = 0;
 	float TensionCoefficient = 8.0f;   
