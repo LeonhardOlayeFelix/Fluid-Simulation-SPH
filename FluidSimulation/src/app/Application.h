@@ -8,16 +8,10 @@
 #include "Window.h"
 #include "Layers/EditorLayer.h"
 
-#include "Layers/2D/RenderLayer2D.h"
-#include "Layers/2D/PhysicsLayer2D.h"
+#include "Layers/RenderLayer3D.h"
+#include "Layers/PhysicsLayer3D.h"
 
-#include "Layers/3D/RenderLayer3D.h"
-#include "Layers/3D/PhysicsLayer3D.h"
-
-
-#include "Data/2D/SceneData2D.h"
-#include "Data/3D/SceneData3D.h"
-#include "Data/AllSceneData.h"
+#include "Data/SceneData3D.h"
 
 struct ApplicationSpec {
 	std::string Title;
@@ -43,11 +37,9 @@ private:
 	ApplicationSpec m_AppSpec;
 	std::shared_ptr<Window> m_Window;
 
-	std::shared_ptr<AllSceneData> m_SceneData;
+	std::shared_ptr<SceneData3D> m_SceneData;
 
-	std::shared_ptr<PhysicsLayer2D> m_PhysicsLayer2D;
 	std::shared_ptr<PhysicsLayer3D> m_PhysicsLayer3D;
-	std::shared_ptr<RenderLayer2D> m_RenderLayer2D;
 	std::shared_ptr<RenderLayer3D> m_RenderLayer3D;
 	std::shared_ptr<EditorLayer> m_EditorLayer;
 

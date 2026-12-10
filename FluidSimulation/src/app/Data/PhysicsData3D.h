@@ -3,7 +3,7 @@
 #include <glm/glm.hpp>
 #include "ParticleData3D.h"
 #include "ParameterData3D.h"
-#include "../GPUBuffers.h"
+#include "GPUBuffers.h"
 
 struct PhysicsData3D
 {

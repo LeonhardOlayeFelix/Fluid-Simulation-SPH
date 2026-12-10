@@ -5,11 +5,11 @@
 #include <memory>
 #include <vector>
 
-#include "../../Data/3D/ParticleData3D.h"
-#include "../../Data/3D/ParameterData3D.h"
-#include "../../Data/3D/PhysicsData3D.h"
+#include "../Data/ParticleData3D.h"
+#include "../Data/ParameterData3D.h"
+#include "../Data/PhysicsData3D.h"
 
-#include "../../../core/abstraction/includes.h"
+#include "../../core/abstraction/includes.h"
 
 struct GammaTemplate3D {
 	std::vector<glm::vec3> FluidPositions;

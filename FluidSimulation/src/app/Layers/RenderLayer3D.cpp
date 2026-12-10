@@ -1,6 +1,6 @@
 #include "RenderLayer3D.h"
-#include "../../Application.h"
-#include "../../Physics/3D/PhysicsSolver3D.h"
+#include "../Application.h"
+#include "../Physics/PhysicsSolver3D.h"
 
 RenderLayer3D::RenderLayer3D(std::shared_ptr<SceneData3D> sceneData) : m_SceneData(sceneData)
 {

@@ -7,10 +7,10 @@
 
 #include <memory>
 
-#include "../../../core/Layer.h"
-#include "../../../core/abstraction/Includes.h"
-#include "../../Data/3D/SceneData3D.h"
-#include "../../Data/3D/BoundingBox3D.h"
+#include "../../core/Layer.h"
+#include "../../core/abstraction/Includes.h"
+#include "../Data/SceneData3D.h"
+#include "../Data/BoundingBox3D.h"
 
 class RenderLayer3D : public Layer
 {

@@ -91,23 +91,17 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="EditorLayer3D.cpp" />
-    <ClCompile Include="src\app\Layers\3D\PhysicsLayer3D.cpp" />
-    <ClCompile Include="src\app\Physics\3D\PhysicsSolver3D.cpp" />
-    <ClCompile Include="src\app\Data\3D\ParticleData3D.cpp" />
-    <ClCompile Include="src\app\Data\3D\BoundingBox3D.h" />
-    <ClCompile Include="src\app\Data\3D\PhysicsData3D.cpp" />
-    <ClCompile Include="src\app\Data\3D\SceneData3D.cpp" />
-    <ClCompile Include="src\app\Data\AllSceneData.cpp" />
-    <ClCompile Include="src\app\Layers\3D\RenderLayer3D.cpp" />
+    <ClCompile Include="src\app\Layers\PhysicsLayer3D.cpp" />
+    <ClCompile Include="src\app\Physics\PhysicsSolver3D.cpp" />
+    <ClCompile Include="src\app\Data\ParticleData3D.cpp" />
+    <ClCompile Include="src\app\Data\BoundingBox3D.h" />
+    <ClCompile Include="src\app\Data\PhysicsData3D.cpp" />
+    <ClCompile Include="src\app\Data\SceneData3D.cpp" />
+    <ClCompile Include="src\app\Layers\RenderLayer3D.cpp" />
     <ClCompile Include="src\core\abstraction\Camera.cpp" />
     <ClCompile Include="src\core\abstraction\ShaderStorageBuffer.cpp" />
-    <ClCompile Include="src\app\Physics\2D\PhysicsSolver2D.cpp" />
     <ClCompile Include="src\app\Layers\EditorLayer.cpp" />
-    <ClCompile Include="src\app\Data\2D\PhysicsData2D.cpp" />
-    <ClCompile Include="src\app\Layers\2D\PhysicsLayer2D.cpp" />
-    <ClCompile Include="src\app\Layers\2D\RenderLayer2D.cpp" />
     <ClCompile Include="src\app\Application.cpp" />
-    <ClCompile Include="src\app\Data\2D\SceneData2D.cpp" />
     <ClCompile Include="src\core\abstraction\UniformBuffer.cpp" />
     <ClCompile Include="src\Main.cpp" />
     <ClCompile Include="src\core\abstraction\CubeMap.cpp" />
@@ -136,27 +130,19 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="EditorLayer3D.h" />
-    <ClInclude Include="src\app\Data\3D\ParameterData3D.h" />
+    <ClInclude Include="src\app\Data\BoundingBox2D.h" />
+    <ClInclude Include="src\app\Data\ParameterData3D.h" />
     <ClInclude Include="src\app\Data\FluidParticleShaderTypes.h" />
     <ClInclude Include="src\app\Data\GPUBuffers.h" />
-    <ClInclude Include="src\app\Layers\3D\PhysicsLayer3D.h" />
-    <ClInclude Include="src\app\Physics\3D\PhysicsSolver3D.h" />
-    <ClInclude Include="src\app\Data\3D\ParticleData3D.h" />
-    <ClInclude Include="src\app\Data\3D\PhysicsData3D.h" />
-    <ClInclude Include="src\app\Data\3D\SceneData3D.h" />
-    <ClInclude Include="src\app\Data\AllSceneData.h" />
-    <ClInclude Include="src\app\Layers\3D\RenderLayer3D.h" />
+    <ClInclude Include="src\app\Layers\PhysicsLayer3D.h" />
+    <ClInclude Include="src\app\Physics\PhysicsSolver3D.h" />
+    <ClInclude Include="src\app\Data\ParticleData3D.h" />
+    <ClInclude Include="src\app\Data\PhysicsData3D.h" />
+    <ClInclude Include="src\app\Data\SceneData3D.h" />
+    <ClInclude Include="src\app\Layers\RenderLayer3D.h" />
     <ClInclude Include="src\core\abstraction\Camera.h" />
     <ClInclude Include="src\core\abstraction\ShaderStorageBuffer.h" />
-    <ClInclude Include="src\app\Data\2D\BoundingBox2D.h" />
-    <ClInclude Include="src\app\Data\2D\ParameterData2D.h" />
-    <ClInclude Include="src\app\Data\2D\ParticleData2D.h" />
-    <ClInclude Include="src\app\Physics\2D\PhysicsSolver2D.h" />
-    <ClInclude Include="src\app\Data\2D\PhysicsData2D.h" />
-    <ClInclude Include="src\app\Layers\2D\PhysicsLayer2D.h" />
-    <ClInclude Include="src\app\Data\2D\SceneData2D.h" />
     <ClInclude Include="src\app\Layers\EditorLayer.h" />
-    <ClInclude Include="src\app\Layers\2D\RenderLayer2D.h" />
     <ClInclude Include="src\core\abstraction\UniformBuffer.h" />
     <ClInclude Include="src\core\Layer.h" />
     <ClInclude Include="src\app\Application.h" />

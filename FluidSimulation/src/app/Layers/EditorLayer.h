@@ -5,22 +5,17 @@
 #include <memory>
 
 #include "../../core/Layer.h"
-#include "../Data/AllSceneData.h"
-#include "2D/RenderLayer2D.h"
+#include "../Data/SceneData3D.h"
 
 enum class EditorMode { Mode2D, Mode3D };
 
 class EditorLayer : public Layer
 {
 private:
-	std::shared_ptr<AllSceneData> m_SceneData;
-	std::shared_ptr<SceneData2D> m_SceneData2D;
 	std::shared_ptr<SceneData3D> m_SceneData3D;
 
-	EditorMode m_ActiveMode = EditorMode::Mode2D;
-
 public:
-	EditorLayer(std::shared_ptr<AllSceneData> sceneData);
+	EditorLayer(std::shared_ptr<SceneData3D> sceneData);
 
 	virtual ~EditorLayer() override;
 
@@ -28,12 +23,6 @@ public:
 	virtual void OnRender() override;
 
 	void DrawViewport();
-
-	void DrawControlsPanels2D();
-	void DrawSimulationControlsControlPanel2D();
-	void DrawVisualisationControlPanel2D();
-	void DrawInspector2D();
-	void DrawStats2D();
 
 	void DrawControlsPanels3D();
 	void DrawSimulationControlsControlPanel3D();

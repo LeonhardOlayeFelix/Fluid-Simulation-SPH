@@ -96,49 +96,31 @@
     <ClCompile Include="src\core\abstraction\UniformBuffer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\Physics\2D\PhysicsSolver2D.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\app\Data\2D\PhysicsData2D.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\app\Layers\2D\PhysicsLayer2D.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\app\Layers\2D\RenderLayer2D.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\app\Data\2D\SceneData2D.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\core\abstraction\ShaderStorageBuffer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\Layers\3D\RenderLayer3D.cpp">
+    <ClCompile Include="src\app\Layers\RenderLayer3D.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\Data\3D\SceneData3D.cpp">
+    <ClCompile Include="src\app\Data\SceneData3D.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\Data\3D\PhysicsData3D.cpp">
+    <ClCompile Include="src\app\Data\PhysicsData3D.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\Data\3D\BoundingBox3D.h">
+    <ClCompile Include="src\app\Data\BoundingBox3D.h">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\Data\3D\ParticleData3D.cpp">
+    <ClCompile Include="src\app\Data\ParticleData3D.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="EditorLayer3D.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\Data\AllSceneData.cpp">
+    <ClCompile Include="src\app\Physics\PhysicsSolver3D.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\Physics\3D\PhysicsSolver3D.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\app\Layers\3D\PhysicsLayer3D.cpp">
+    <ClCompile Include="src\app\Layers\PhysicsLayer3D.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\core\abstraction\Camera.cpp">
@@ -233,67 +215,43 @@
     <ClInclude Include="src\core\abstraction\UniformBuffer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\Data\2D\BoundingBox2D.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\Data\2D\ParameterData2D.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\Data\2D\ParticleData2D.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\Physics\2D\PhysicsSolver2D.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\Data\2D\PhysicsData2D.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\Layers\2D\PhysicsLayer2D.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\Data\2D\SceneData2D.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\Layers\2D\RenderLayer2D.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\core\abstraction\ShaderStorageBuffer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\Layers\3D\RenderLayer3D.h">
+    <ClInclude Include="src\app\Layers\RenderLayer3D.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\Data\3D\SceneData3D.h">
+    <ClInclude Include="src\app\Data\SceneData3D.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\Data\3D\PhysicsData3D.h">
+    <ClInclude Include="src\app\Data\PhysicsData3D.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\Data\3D\ParticleData3D.h">
+    <ClInclude Include="src\app\Data\ParticleData3D.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="EditorLayer3D.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\Data\AllSceneData.h">
+    <ClInclude Include="src\app\Physics\PhysicsSolver3D.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\Physics\3D\PhysicsSolver3D.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\Layers\3D\PhysicsLayer3D.h">
+    <ClInclude Include="src\app\Layers\PhysicsLayer3D.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\core\abstraction\Camera.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\Data\3D\ParameterData3D.h">
+    <ClInclude Include="src\app\Data\ParameterData3D.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\Data\GPUBuffers.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\Data\FluidParticleShaderTypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\Data\BoundingBox2D.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

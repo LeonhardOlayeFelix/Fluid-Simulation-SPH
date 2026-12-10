@@ -6,8 +6,8 @@
 #include <memory>
 #include "PhysicsData3D.h"
 #include "BoundingBox3D.h"
-#include "../2D/BoundingBox2D.h"
-#include "../FluidParticleShaderTypes.h"
+#include "BoundingBox2D.h"
+#include "FluidParticleShaderTypes.h"
 
 struct SceneData3D {
 

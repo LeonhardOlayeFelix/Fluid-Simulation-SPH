@@ -30,7 +30,7 @@ public:
 	inline float right() const { return xcentre() + width() / 2; }
 	inline float down() const { return ycentre() - height() / 2; }
 	inline float up() const { return ycentre() + height() / 2; }
-	inline BoundingBox2D GetCopyScaledAboutCentre(float d) const 
+	inline BoundingBox2D GetCopyScaledAboutCentre(float d) const
 	{
 		glm::vec2 centre = 0.5f * (m_Min + m_Max);
 		return BoundingBox2D(centre + d * (m_Min - centre), centre + d * (m_Max - centre));
@@ -43,7 +43,7 @@ public:
 	inline glm::vec2 max() const { return m_Max; }
 	inline glm::vec2 ndcScaleFactor() const { return { width() / 2, height() / 2 }; };
 	inline glm::vec2 ndcTranslation() const { return { xcentre(), ycentre() }; };
-	inline glm::mat4 ndcTransform() const 
+	inline glm::mat4 ndcTransform() const
 	{
 		glm::vec2 scale = ndcScaleFactor();
 		glm::vec2 translation = ndcTranslation();
@@ -56,4 +56,3 @@ public:
 	}
 
 };
-

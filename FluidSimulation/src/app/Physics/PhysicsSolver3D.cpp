@@ -4,8 +4,8 @@
 #include <cmath>
 
 #include "PhysicsSolver3D.h"
-#include "../../Data/3D/ParticleData3D.h"
-#include "../../Data/3D/PhysicsData3D.h"
+#include "../Data/ParticleData3D.h"
+#include "../Data/PhysicsData3D.h"
 
 
 

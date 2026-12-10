@@ -1,8 +1,8 @@
 #pragma once
 #include <memory>
-#include "../../../core/Layer.h"
-#include "../../Data/3D/SceneData3D.h"
-#include "../../Physics/3D/PhysicsSolver3D.h"
+#include "../../core/Layer.h"
+#include "../Data/SceneData3D.h"
+#include "../Physics/PhysicsSolver3D.h"
 
 class PhysicsSolver3D;
 
