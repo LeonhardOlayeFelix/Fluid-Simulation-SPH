@@ -27,7 +27,6 @@ public:
 	void DrawControlsPanels3D();
 	void DrawSimulationControlsControlPanel3D();
 	void DrawVisualisationControlPanel3D();
-	void DrawInspector3D();
 	void DrawStats3D();
 
 private:

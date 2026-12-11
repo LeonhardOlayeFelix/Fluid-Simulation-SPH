@@ -25,9 +25,7 @@ void EditorLayer::OnRender()
     ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
 
     DrawViewport();
-
     DrawControlsPanels3D();
-    DrawInspector3D();
     DrawStats3D();
     
     EndFrame();
@@ -238,65 +236,6 @@ void EditorLayer::DrawVisualisationControlPanel3D()
     ImGui::End();
 }
 
-void EditorLayer::DrawInspector3D()
-{
-    ImGui::Begin("Particle Inspector");
-
-    PhysicsData3D& state = *m_SceneData3D->PhysicsData3D;
-    size_t count = state.FluidData.size();
-
-    if (count == 0) {
-        ImGui::TextDisabled("No particles");
-        ImGui::End();
-        return;
-    }
-
-    ImGui::PushItemWidth(200);
-    ImGui::DragInt("Particle No.", &m_SceneData3D->SpecimenIndex, 1, 0, (int)count - 1);
-    size_t specimenIndex = std::min((size_t)m_SceneData3D->SpecimenIndex, count - 1);
-
-    //the simulation lives on the GPU, so read back just this one particle
-    const GPUSSBOIDs& ids = state.GPUSSBOIds;
-    GLintptr vectorOffset = (GLintptr)(specimenIndex * sizeof(glm::vec4));
-    GLintptr scalarOffset = (GLintptr)(specimenIndex * sizeof(float));
-
-    glm::vec4 position{}, velocity{}, acceleration{}, pressureForce{}, viscousForce{}, colorFieldGradient{};
-    float density = 0.0f, pressure = 0.0f;
-
-    glGetNamedBufferSubData(ids.PositionsID, vectorOffset, sizeof(glm::vec4), &position);
-    glGetNamedBufferSubData(ids.VelocitiesID, vectorOffset, sizeof(glm::vec4), &velocity);
-    glGetNamedBufferSubData(ids.AccelerationsID, vectorOffset, sizeof(glm::vec4), &acceleration);
-    glGetNamedBufferSubData(ids.PressureForceDensitiesID, vectorOffset, sizeof(glm::vec4), &pressureForce);
-    glGetNamedBufferSubData(ids.ViscousForceDensitiesID, vectorOffset, sizeof(glm::vec4), &viscousForce);
-    glGetNamedBufferSubData(ids.ColorFieldGradientsID, vectorOffset, sizeof(glm::vec4), &colorFieldGradient);
-    glGetNamedBufferSubData(ids.DensitiesID, scalarOffset, sizeof(float), &density);
-    glGetNamedBufferSubData(ids.PressuresID, scalarOffset, sizeof(float), &pressure);
-
-    ImGui::BeginDisabled();
-
-    //kinematics
-    ImGui::SeparatorText("Kinematics");
-    ImGui::InputFloat3("Position", glm::value_ptr(position), "%.4f");
-    ImGui::InputFloat3("Velocity", glm::value_ptr(velocity), "%.3f");
-    ImGui::InputFloat3("Acceleration", glm::value_ptr(acceleration), "%.3f");
-
-    //sph scalar quantities
-    ImGui::SeparatorText("SPH Scalar Fields");
-    ImGui::InputFloat("Density", &density, 0.0f, 0.0f, "%.3f");
-    ImGui::InputFloat("Pressure", &pressure, 0.0f, 0.0f, "%.3f");
-
-    //sph vector quantites
-    ImGui::SeparatorText("SPH Vector Fields");
-    ImGui::InputFloat3("Pressure Force Density", glm::value_ptr(pressureForce), "%.3f");
-    ImGui::InputFloat3("Viscous Force Density", glm::value_ptr(viscousForce), "%.3f");
-    ImGui::InputFloat3("Color Field Gradient", glm::value_ptr(colorFieldGradient), "%.3f");
-
-    ImGui::EndDisabled();
-
-    ImGui::PopItemWidth();
-    ImGui::End();
-}
-
 void EditorLayer::DrawStats3D()
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -311,7 +250,6 @@ void EditorLayer::DrawStats3D()
     ImGui::Text("Window: %d x %d  |  Viewport: %.0f x %.0f", width, height, viewport.width(), viewport.height());
     ImGui::End();
 }
-
 
 void EditorLayer::BeginFrame()
 {
