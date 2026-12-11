@@ -17,6 +17,7 @@ struct SceneData3D {
 	glm::vec2 ContentRegionAvailValue{};
 
 	bool ImGuiViewportSizeChanged = true;
+	bool ParticleInspectorEnabled = false;
 	bool ShowBoundaryParticles = false;
 	bool ShowParticleDomain = true;
 

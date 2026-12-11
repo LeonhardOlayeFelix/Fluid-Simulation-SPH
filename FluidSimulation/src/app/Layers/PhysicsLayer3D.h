@@ -9,7 +9,7 @@ class PhysicsSolver3D;
 class PhysicsLayer3D : public Layer
 {
 public:
-	PhysicsLayer3D(std::shared_ptr<PhysicsData3D> initialState, double fixedTimeStep = 1.0 / 120);
+	PhysicsLayer3D(std::shared_ptr<PhysicsData3D> initialState, double fixedTimeStep = 1.0 / 120.0);
 
 	~PhysicsLayer3D();
 

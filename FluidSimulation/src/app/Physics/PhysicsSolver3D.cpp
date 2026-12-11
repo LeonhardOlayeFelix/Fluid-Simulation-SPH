@@ -31,6 +31,12 @@ PhysicsSolver3D::PhysicsSolver3D(std::shared_ptr<PhysicsData3D> physicsState) : 
 
 	m_FluidParametersUBO = UniformBuffer(sizeof(FluidParameters3DGPU));
 	m_FluidParametersUBO.BindToPoint(1);
+
+	//set initial state
+	organiseFluidParticles();
+	organiseBoundaryParticles();
+	updateGammaCorrectionCoefficients();
+
 	InitialiseFluidGPUBuffers();
 	InitialiseBoundaryGPUBuffers();
 	InitialiseStatisticsGPUBuffers();
@@ -163,7 +169,6 @@ void PhysicsSolver3D::UpdateGPU(double timeStep)
 
 	m_IntegrationComputeShader.SetUniform3f("u_DomainMin", bounds.min());
 	m_IntegrationComputeShader.SetUniform3f("u_DomainMax", bounds.max());
-	m_IntegrationComputeShader.SetUniform1f("u_FluidParticleRadius", FluidParticleRadius);
 	m_IntegrationComputeShader.SetUniform1f("u_CollisionDampingFactor", CollisionDampingFactor);
 
 	m_IntegrationComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
@@ -194,12 +199,11 @@ void PhysicsSolver3D::InitialiseFluidGPUBuffers()
 	m_FluidCellEntriesSSBO = ShaderStorageBuffer::CreateEmpty(getNextPowerOfTwo(count) * 2 * sizeof(uint32_t));
 	m_FluidCellStartsSSBO = ShaderStorageBuffer::CreateEmpty(count * sizeof(uint32_t));
 
-	uint32_t zero = 0;
-	m_VelocitiesSSBO.ClearData(&zero);
-	m_PredictedVelocitiesSSBO.ClearData(&zero);
-	m_AccelerationsSSBO.ClearData(&zero);
-	m_ColorFieldGradientsSSBO.ClearData(&zero);
-	m_ResultantForceDensitiesSSBO.ClearData(&zero);
+	m_VelocitiesSSBO.ClearData(nullptr);
+	m_PredictedVelocitiesSSBO.ClearData(nullptr);
+	m_AccelerationsSSBO.ClearData(nullptr);
+	m_ColorFieldGradientsSSBO.ClearData(nullptr);
+	m_ResultantForceDensitiesSSBO.ClearData(nullptr);
 
 	GPUSSBOIDs& ids = m_PhysicsData->GPUSSBOIds;
 
@@ -269,6 +273,16 @@ void PhysicsSolver3D::updateGammaCorrectionCoefficients()
 
 	updateGamma1(templ);
 	updateGamma2(templ);
+}
+
+void PhysicsSolver3D::organiseFluidParticles()
+{
+	m_PhysicsData->OrganiseFluidParticles(m_PhysicsData->FluidParameters.FluidParticleCount, m_PhysicsData->FluidParameters.ParticleSpacing);
+}
+
+void PhysicsSolver3D::organiseBoundaryParticles()
+{
+	m_PhysicsData->OrganiseBoundaryParticles();
 }
 
 GammaTemplate3D PhysicsSolver3D::generateGammaCorrectionTemplate()

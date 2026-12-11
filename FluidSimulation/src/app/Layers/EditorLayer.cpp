@@ -4,10 +4,6 @@
 #include "../../vendor/imgui/imgui_impl_glfw.h"
 #include "../../vendor/imgui/imgui_impl_opengl3.h"
 
-EditorLayer::EditorLayer(std::shared_ptr<SceneData3D> sceneData) : m_SceneData3D(sceneData)
-{
-}
-
 EditorLayer::~EditorLayer()
 {
     Destroy();
@@ -23,11 +19,11 @@ void EditorLayer::OnRender()
     BeginFrame();
 
     ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
-
     DrawViewport();
     DrawControlsPanels3D();
     DrawStats3D();
-    
+    DrawInspector3D();
+
     EndFrame();
 }
 
@@ -37,7 +33,8 @@ void EditorLayer::DrawViewport()
 
     auto oldSize = m_SceneData3D->Viewport.size();
     auto currSize = ImGui::GetContentRegionAvail();
-    if (currSize.x != oldSize.x || currSize.y != oldSize.y) {
+    if (currSize.x != oldSize.x || currSize.y != oldSize.y) 
+    {
         m_SceneData3D->ContentRegionAvailValue = glm::vec2{ currSize.x, currSize.y };
         m_SceneData3D->ImGuiViewportSizeChanged = true;
     }
@@ -62,7 +59,6 @@ void EditorLayer::DrawSimulationControlsControlPanel3D()
     PhysicsData3D& state = *m_SceneData3D->PhysicsData3D;
     FluidParameters3D& fluidParameters = state.FluidParameters;
 
-    //scene setup: initial particle layout
     if (ImGui::CollapsingHeader("Setup", ImGuiTreeNodeFlags_DefaultOpen))
     {
         bool a = ImGui::DragInt("Count", &fluidParameters.FluidParticleCount, 10.0f, 1, 2000000);
@@ -236,6 +232,56 @@ void EditorLayer::DrawVisualisationControlPanel3D()
     ImGui::End();
 }
 
+void EditorLayer::DrawInspector3D()
+{
+
+    ImGui::Begin("Particle Inspector");
+
+    PhysicsData3D& state = *m_SceneData3D->PhysicsData3D;
+    size_t count = state.FluidData.size();
+
+    if (count == 0) {
+        ImGui::TextDisabled("No particles");
+        ImGui::End();
+        return;
+    }
+
+    ImGui::PushItemWidth(200);
+    ImGui::Checkbox("Enabled", &m_SceneData3D->ParticleInspectorEnabled);
+    ImGui::SameLine();
+    ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "(Has significant performance impact)");
+    bool specimenIndexChanged = ImGui::DragInt("Particle No.", &m_SceneData3D->SpecimenIndex, 1, 0, (int)count - 1);
+
+    if (m_SceneData3D->ParticleInspectorEnabled && (shouldRefresh() || specimenIndexChanged))
+    {
+        refreshParticleInspectorSnapshot();
+    }
+
+    ImGui::BeginDisabled();
+
+    //kinematics
+    ImGui::SeparatorText("Kinematics");
+    ImGui::Text("Position:      %.4f  %.4f  %.4f", m_Snapshot.position.x, m_Snapshot.position.y, m_Snapshot.position.z);
+    ImGui::Text("Velocity:      %.3f  %.3f  %.3f", m_Snapshot.velocity.x, m_Snapshot.velocity.y, m_Snapshot.velocity.z);
+    ImGui::Text("Acceleration:  %.3f  %.3f  %.3f", m_Snapshot.acceleration.x, m_Snapshot.acceleration.y, m_Snapshot.acceleration.z);
+
+    //sph scalar quantities
+    ImGui::SeparatorText("SPH Scalar Fields");
+    ImGui::Text("Density:   %.3f", m_Snapshot.density);
+    ImGui::Text("Pressure:  %.3f", m_Snapshot.pressure);
+
+    //sph vector quantites
+    ImGui::SeparatorText("SPH Vector Fields");
+    ImGui::Text("Pressure Force:  %.3f  %.3f  %.3f", m_Snapshot.pressureForce.x, m_Snapshot.pressureForce.y, m_Snapshot.pressureForce.z);
+    ImGui::Text("Viscous Force:   %.3f  %.3f  %.3f", m_Snapshot.viscousForce.x, m_Snapshot.viscousForce.y, m_Snapshot.viscousForce.z);
+    ImGui::Text("Color Field Gradient:    %.3f  %.3f  %.3f", m_Snapshot.colorFieldGradient.x, m_Snapshot.colorFieldGradient.y, m_Snapshot.colorFieldGradient.z);
+
+    ImGui::EndDisabled();
+
+    ImGui::PopItemWidth();
+    ImGui::End();
+}
+
 void EditorLayer::DrawStats3D()
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -248,6 +294,10 @@ void EditorLayer::DrawStats3D()
     ImGui::Text("%.1f FPS  |  %.3f ms/frame", io.Framerate, 1000.0f / io.Framerate);
     ImGui::Text("Particles: %d  |  Boundary: %d", (int)m_SceneData3D->PhysicsData3D->FluidData.size(), (int)m_SceneData3D->PhysicsData3D->BoundaryData.size());
     ImGui::Text("Window: %d x %d  |  Viewport: %.0f x %.0f", width, height, viewport.width(), viewport.height());
+    double minFrequency = 1.0, maxFrequency = 60.0;
+    ImGui::PushItemWidth(200);
+    ImGui::SliderScalar("Refresh Rate", ImGuiDataType_Double, &m_GPUSnapshotRefreshFrequency, &minFrequency, &maxFrequency, "%.0f Hz");
+    ImGui::PopItemWidth();
     ImGui::End();
 }
 
@@ -269,4 +319,41 @@ void EditorLayer::Destroy()
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
+}
+
+bool EditorLayer::shouldRefresh()
+{
+    double currentTime = glfwGetTime();
+    if (currentTime - m_LastRefreshTime >= 1 / m_GPUSnapshotRefreshFrequency) {
+        m_LastRefreshTime = currentTime;
+        return true;
+    }
+    return false;
+}
+
+void EditorLayer::refreshParticleInspectorSnapshot()
+{
+    PhysicsData3D& state = *m_SceneData3D->PhysicsData3D;
+    size_t count = state.FluidData.size();
+
+    size_t specimenIndex = std::min((size_t)m_SceneData3D->SpecimenIndex, count - 1);
+
+    GLintptr vectorOffset = (GLintptr)(specimenIndex * sizeof(glm::vec4));
+    GLintptr scalarOffset = (GLintptr)(specimenIndex * sizeof(float));
+
+    if (m_SceneData3D->ParticleInspectorEnabled)
+    {
+        const GPUSSBOIDs& ids = state.GPUSSBOIds;
+        glGetNamedBufferSubData(ids.PositionsID, vectorOffset, sizeof(glm::vec4), &m_Snapshot.position);
+        glGetNamedBufferSubData(ids.VelocitiesID, vectorOffset, sizeof(glm::vec4), &m_Snapshot.velocity);
+        glGetNamedBufferSubData(ids.AccelerationsID, vectorOffset, sizeof(glm::vec4), &m_Snapshot.acceleration);
+        glGetNamedBufferSubData(ids.PressureForceDensitiesID, vectorOffset, sizeof(glm::vec4), &m_Snapshot.pressureForce);
+        glGetNamedBufferSubData(ids.ViscousForceDensitiesID, vectorOffset, sizeof(glm::vec4), &m_Snapshot.viscousForce);
+        glGetNamedBufferSubData(ids.ColorFieldGradientsID, vectorOffset, sizeof(glm::vec4), &m_Snapshot.colorFieldGradient);
+        glGetNamedBufferSubData(ids.DensitiesID, scalarOffset, sizeof(float), &m_Snapshot.density);
+        glGetNamedBufferSubData(ids.PressuresID, scalarOffset, sizeof(float), &m_Snapshot.pressure);
+    }
+
+    m_Snapshot.pressureForce /= m_Snapshot.density;
+    m_Snapshot.viscousForce /= m_Snapshot.density;
 }

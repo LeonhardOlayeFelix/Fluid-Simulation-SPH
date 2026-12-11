@@ -90,7 +90,6 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="EditorLayer3D.cpp" />
     <ClCompile Include="src\app\Layers\PhysicsLayer3D.cpp" />
     <ClCompile Include="src\app\Physics\PhysicsSolver3D.cpp" />
     <ClCompile Include="src\app\Data\ParticleData3D.cpp" />
@@ -129,7 +128,6 @@
     <ClCompile Include="src\app\Window.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="EditorLayer3D.h" />
     <ClInclude Include="src\app\Data\BoundingBox2D.h" />
     <ClInclude Include="src\app\Data\ParameterData3D.h" />
     <ClInclude Include="src\app\Data\FluidParticleShaderTypes.h" />
@@ -171,9 +169,6 @@
     <ClInclude Include="src\core\abstraction\Texture.h" />
     <ClInclude Include="src\vendor\stb_image\stb_image.h" />
     <ClInclude Include="src\app\Window.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <Media Include="..\..\..\..\..\..\Medal\Edits\Ball_Influenced_by_Gravity3.mp4" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

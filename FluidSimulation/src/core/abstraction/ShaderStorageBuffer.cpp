@@ -23,7 +23,7 @@ void ShaderStorageBuffer::BindBase(unsigned int index) const
 
 void ShaderStorageBuffer::ClearData(const void* value)
 {
-    glClearNamedBufferData(m_Id, GL_R32UI, GL_RED_INTEGER, GL_UNSIGNED_INT, &value);
+    glClearNamedBufferData(m_Id, GL_R32UI, GL_RED_INTEGER, GL_UNSIGNED_INT, value);
 }
 
 void ShaderStorageBuffer::UpdateData(const void* data, size_t size)

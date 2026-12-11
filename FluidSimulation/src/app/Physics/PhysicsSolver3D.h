@@ -76,6 +76,8 @@ private:
 	void BindGPUBuffers();
 
 	void updateGammaCorrectionCoefficients();
+	void organiseFluidParticles();
+	void organiseBoundaryParticles();
 	GammaTemplate3D generateGammaCorrectionTemplate();
 	void updateGamma1(const GammaTemplate3D& templ);
 	void updateGamma2(const GammaTemplate3D& templ);

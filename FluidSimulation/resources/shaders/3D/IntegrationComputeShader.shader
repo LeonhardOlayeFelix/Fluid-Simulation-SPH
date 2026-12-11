@@ -74,7 +74,6 @@ layout(std140, binding = 1) uniform FluidParameters
 
 uniform vec3 u_DomainMin;
 uniform vec3 u_DomainMax;
-uniform float u_FluidParticleRadius;
 uniform float u_CollisionDampingFactor;
 
 void main()
@@ -96,37 +95,39 @@ void main()
 
 	atomicMax(maxForceNorm2, floatBitsToUint(dot(f_i, f_i)));
 
-	// boundary collision
-	if (position.x - u_FluidParticleRadius <= u_DomainMin.x)
+	vec3 clampMin = u_DomainMin + vec3(0.5 * u_ParticleSpacing);
+	vec3 clampMax = u_DomainMax - vec3(0.5 * u_ParticleSpacing);
+
+	if (position.x <= clampMin.x)
 	{
-		position.x = u_FluidParticleRadius + u_DomainMin.x;
+		position.x = clampMin.x;
 		velocity.x = -velocity.x * u_CollisionDampingFactor;
 	}
-	else if (position.x + u_FluidParticleRadius >= u_DomainMax.x)
+	else if (position.x >= clampMax.x)
 	{
-		position.x = u_DomainMax.x - u_FluidParticleRadius;
+		position.x = clampMax.x;
 		velocity.x = -velocity.x * u_CollisionDampingFactor;
 	}
 
-	if (position.y - u_FluidParticleRadius <= u_DomainMin.y)
+	if (position.y <= clampMin.y)
 	{
-		position.y = u_FluidParticleRadius + u_DomainMin.y;
+		position.y = clampMin.y;
 		velocity.y = -velocity.y * u_CollisionDampingFactor;
 	}
-	else if (position.y + u_FluidParticleRadius >= u_DomainMax.y)
+	else if (position.y >= clampMax.y)
 	{
-		position.y = u_DomainMax.y - u_FluidParticleRadius;
+		position.y = clampMax.y;
 		velocity.y = -velocity.y * u_CollisionDampingFactor;
 	}
 
-	if (position.z - u_FluidParticleRadius <= u_DomainMin.z)
+	if (position.z <= clampMin.z)
 	{
-		position.z = u_FluidParticleRadius + u_DomainMin.z;
+		position.z = clampMin.z;
 		velocity.z = -velocity.z * u_CollisionDampingFactor;
 	}
-	else if (position.z + u_FluidParticleRadius >= u_DomainMax.z)
+	else if (position.z >= clampMax.z)
 	{
-		position.z = u_DomainMax.z - u_FluidParticleRadius;
+		position.z = clampMax.z;
 		velocity.z = -velocity.z * u_CollisionDampingFactor;
 	}
 
