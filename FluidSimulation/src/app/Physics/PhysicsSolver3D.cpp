@@ -11,23 +11,21 @@
 
 PhysicsSolver3D::PhysicsSolver3D(std::shared_ptr<PhysicsData3D> physicsState) : m_PhysicsData(physicsState)
 {
-	m_PredictedPropertiesComputeShader = ShaderProgram("resources/shaders/3D/PredictedPropertiesComputeShader.shader");
+	m_PredictedPropertiesComputeShader = ShaderProgram("resources/shaders/3D/Compute/PredictedPropertiesComputeShader.shader");
 
-	m_SpatialHashFluidEntriesComputeShader = ShaderProgram("resources/shaders/3D/SpatialHashFluidEntriesComputeShader.shader");
-	m_SpatialHashFluidSortComputeShader = ShaderProgram("resources/shaders/3D/SpatialHashFluidSortComputeShader.shader");
-	m_SpatialHashFluidStartsComputeShader = ShaderProgram("resources/shaders/3D/SpatialHashFluidStartsComputeShader.shader");
+	m_SpatialHashFluidEntriesComputeShader = ShaderProgram("resources/shaders/3D/Compute/SpatialHashFluidEntriesComputeShader.shader");
+	m_SpatialHashFluidSortComputeShader = ShaderProgram("resources/shaders/3D/Compute/SpatialHashFluidSortComputeShader.shader");
+	m_SpatialHashFluidStartsComputeShader = ShaderProgram("resources/shaders/3D/Compute/SpatialHashFluidStartsComputeShader.shader");
 
-	m_SpatialHashBoundaryEntriesComputeShader = ShaderProgram("resources/shaders/3D/SpatialHashBoundaryEntriesComputeShader.shader");
-	m_SpatialHashBoundarySortComputeShader = ShaderProgram("resources/shaders/3D/SpatialHashBoundarySortComputeShader.shader");
-	m_SpatialHashBoundaryStartsComputeShader = ShaderProgram("resources/shaders/3D/SpatialHashBoundaryStartsComputeShader.shader");
+	m_SpatialHashBoundaryEntriesComputeShader = ShaderProgram("resources/shaders/3D/Compute/SpatialHashBoundaryEntriesComputeShader.shader");
+	m_SpatialHashBoundarySortComputeShader = ShaderProgram("resources/shaders/3D/Compute/SpatialHashBoundarySortComputeShader.shader");
+	m_SpatialHashBoundaryStartsComputeShader = ShaderProgram("resources/shaders/3D/Compute/SpatialHashBoundaryStartsComputeShader.shader");
 
-
-	m_DensityAndPressureComputeShader = ShaderProgram("resources/shaders/3D/DensityAndPressureComputeShader.shader");
-	m_PressureForceComputeShader = ShaderProgram("resources/shaders/3D/PressureForceComputeShader.shader");
-	m_ViscosityComputeShader = ShaderProgram("resources/shaders/3D/ViscosityComputeShader.shader");
-	m_SurfaceTensionComputeShader = ShaderProgram("resources/shaders/3D/SurfaceTensionComputeShader.shader");
-	m_IntegrationComputeShader = ShaderProgram("resources/shaders/3D/IntegrationComputeShader.shader");
-
+	m_DensityAndPressureComputeShader = ShaderProgram("resources/shaders/3D/Compute/DensityAndPressureComputeShader.shader");
+	m_PressureForceComputeShader = ShaderProgram("resources/shaders/3D/Compute/PressureForceComputeShader.shader");
+	m_ViscosityComputeShader = ShaderProgram("resources/shaders/3D/Compute/ViscosityComputeShader.shader");
+	m_SurfaceTensionComputeShader = ShaderProgram("resources/shaders/3D/Compute/SurfaceTensionComputeShader.shader");
+	m_IntegrationComputeShader = ShaderProgram("resources/shaders/3D/Compute/IntegrationComputeShader.shader");
 
 	m_FluidParametersUBO = UniformBuffer(sizeof(FluidParameters3DGPU));
 	m_FluidParametersUBO.BindToPoint(1);

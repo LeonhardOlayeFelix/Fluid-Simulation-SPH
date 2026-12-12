@@ -44,18 +44,17 @@ private:
 
 	Camera m_Camera;
 
-	// one camera-facing quad per particle, shaded as a sphere in the fragment shader
+	DirectionalLight m_DirectionalLight;
+
 	VertexArray m_QuadVao;
 	VertexBuffer m_QuadVbo;
 	IndexBuffer m_QuadIbo;
 
-	// no vertex data: the bounding box shader builds its lines from gl_VertexID
 	unsigned int m_EmptyVao = 0;
 
 	FrameBuffer m_RenderFbo;
 	FrameBuffer m_ResolveFbo;
 
-	//particle shaders
 	ShaderProgram m_PlainParticleShader;
 	ShaderProgram m_SpecimenParticleShader;
 	ShaderProgram m_VelocityParticleShader;
@@ -65,6 +64,9 @@ private:
 	ShaderProgram m_BoundingBoxOutlineShader;
 
 	UniformBuffer m_MatricesUbo;
+	UniformBuffer m_LightsUbo;
 
-	static constexpr unsigned int MatricesBindingPoint = 2; // 0 is the 2D projection, 1 is FluidParameters
+	
+	static constexpr unsigned int MatricesBindingPoint = 2; 
+	static constexpr unsigned int LightsBindingPoint = 3;
 };

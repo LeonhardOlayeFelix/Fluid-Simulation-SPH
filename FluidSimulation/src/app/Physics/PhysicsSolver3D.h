@@ -78,11 +78,11 @@ private:
 	void updateGammaCorrectionCoefficients();
 	void organiseFluidParticles();
 	void organiseBoundaryParticles();
+
 	GammaTemplate3D generateGammaCorrectionTemplate();
 	void updateGamma1(const GammaTemplate3D& templ);
 	void updateGamma2(const GammaTemplate3D& templ);
 	unsigned int getNextPowerOfTwo(size_t num);
-
 	static float poly6Kernel(float r2, float h2, float coeff);
 	static glm::vec3 spikyKernelGradient(glm::vec3 r, float r2, float h, float h2, float coeff);
 

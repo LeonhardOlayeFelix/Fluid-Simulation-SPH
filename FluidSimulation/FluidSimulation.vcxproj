@@ -98,6 +98,10 @@
     <ClCompile Include="src\app\Data\SceneData3D.cpp" />
     <ClCompile Include="src\app\Layers\RenderLayer3D.cpp" />
     <ClCompile Include="src\core\abstraction\Camera.cpp" />
+    <ClCompile Include="src\core\abstraction\lights\DirectionalLight.cpp" />
+    <ClCompile Include="src\core\abstraction\lights\LightGuiDrawer.cpp" />
+    <ClCompile Include="src\core\abstraction\lights\PointLight.cpp" />
+    <ClCompile Include="src\core\abstraction\lights\SpotLight.cpp" />
     <ClCompile Include="src\core\abstraction\ShaderStorageBuffer.cpp" />
     <ClCompile Include="src\app\Layers\EditorLayer.cpp" />
     <ClCompile Include="src\app\Application.cpp" />
@@ -139,6 +143,14 @@
     <ClInclude Include="src\app\Data\SceneData3D.h" />
     <ClInclude Include="src\app\Layers\RenderLayer3D.h" />
     <ClInclude Include="src\core\abstraction\Camera.h" />
+    <ClInclude Include="src\core\abstraction\lights\Attenuated.h" />
+    <ClInclude Include="src\core\abstraction\lights\Directional.h" />
+    <ClInclude Include="src\core\abstraction\lights\DirectionalLight.h" />
+    <ClInclude Include="src\core\abstraction\lights\LightBase.h" />
+    <ClInclude Include="src\core\abstraction\lights\LightGuiDrawer.h" />
+    <ClInclude Include="src\core\abstraction\lights\PointLight.h" />
+    <ClInclude Include="src\core\abstraction\lights\Positional.h" />
+    <ClInclude Include="src\core\abstraction\lights\SpotLight.h" />
     <ClInclude Include="src\core\abstraction\ShaderStorageBuffer.h" />
     <ClInclude Include="src\app\Layers\EditorLayer.h" />
     <ClInclude Include="src\core\abstraction\UniformBuffer.h" />

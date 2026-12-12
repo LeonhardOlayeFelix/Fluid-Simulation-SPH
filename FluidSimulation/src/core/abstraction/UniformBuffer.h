@@ -17,6 +17,13 @@ public:
 
 
 	void SetData(const void* data, size_t size, size_t offset = 0);
+
+	template <typename T>
+	void SetData(const T& data, size_t offset = 0) 
+	{
+		SetData(&data, sizeof(T), offset);
+	}
+
 	void BindToPoint(unsigned int bindingPoint, size_t offset = 0, size_t size = 0);
 
 	inline int GetID() const { return m_RendererID; }

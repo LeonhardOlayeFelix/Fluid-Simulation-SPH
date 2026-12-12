@@ -92,7 +92,7 @@ ShaderProgramSource ShaderProgram::ParseShaderProgram(const std::string& filepat
             std::string directory = filepath.substr(0, filepath.find_last_of("/\\") + 1);
             std::ifstream includeStream(directory + includeName);
 
-            ss[(int)type] << includeStream.rdbuf() << "\n";
+            ss[(int)type] << LoadWithIncludes(directory + includeName) << "\n";
             continue;
         }
         else if (line.find("#shader") != std::string::npos) {
@@ -221,6 +221,31 @@ int ShaderProgram::GetUniformBlockIndex(const std::string& name)
         SPHWARN("Warning: Uniform block '" + name + "' doesn't exist!");
 
     return index;
+}
+
+std::string ShaderProgram::LoadWithIncludes(const std::string& filepath)
+{
+    std::ifstream stream(filepath);
+    std::string directory = filepath.substr(0, filepath.find_last_of("/\\") + 1);
+
+    std::stringstream out;
+    std::string line;
+
+    while (std::getline(stream, line))
+    {
+        if (line.find("#include") != std::string::npos)
+        {
+            size_t first = line.find('"');
+            size_t last = line.rfind('"');
+            out << LoadWithIncludes(directory + line.substr(first + 1, last - first - 1)) << "\n";
+        }
+        else
+        {
+            out << line << "\n";
+        }
+    }
+
+    return out.str();
 }
 
 ShaderProgram::~ShaderProgram()

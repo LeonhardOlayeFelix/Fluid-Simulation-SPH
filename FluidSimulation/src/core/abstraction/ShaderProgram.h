@@ -59,5 +59,6 @@ private:
 	unsigned int CompileShader(unsigned int type, const std::string& source);
 	int GetUniformLocation(const std::string& name);
 	int GetUniformBlockIndex(const std::string& name);
+	static std::string LoadWithIncludes(const std::string& filepath);
 };
 

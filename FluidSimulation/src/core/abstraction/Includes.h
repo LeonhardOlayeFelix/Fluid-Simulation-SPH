@@ -12,3 +12,6 @@
 #include "UniformBuffer.h"
 #include "ShaderStorageBuffer.h"
 #include "Camera.h"
+#include "lights/DirectionalLight.h"
+#include "lights/PointLight.h"
+#include "lights/SpotLight.h"

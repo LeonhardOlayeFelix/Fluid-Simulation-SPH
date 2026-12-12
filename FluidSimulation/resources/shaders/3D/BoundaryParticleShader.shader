@@ -6,7 +6,10 @@ layout(std430, binding = 12) readonly buffer BoundaryPositionsBuffer
 	vec4 boundaryPositions[];
 };
 
-vec3 instancePosition(int id) { return boundaryPositions[id].xyz; }
+vec3 particlePosition(int id) 
+{ 
+	return boundaryPositions[id].xyz; 
+}
 
 #include "SphereImpostorVertex.shader"
 

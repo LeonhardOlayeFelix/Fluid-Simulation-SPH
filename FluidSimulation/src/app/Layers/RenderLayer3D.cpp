@@ -6,6 +6,9 @@ RenderLayer3D::RenderLayer3D(std::shared_ptr<SceneData3D> sceneData) : m_SceneDa
 {
 	Primitive squarePrimitive = Primitives::NDCQuad();
 
+	m_DirectionalLight = DirectionalLight(glm::vec3(0.25f), glm::vec3(0.75f), glm::vec3(0.25f), glm::vec3(0.0f, -1.0f, 0.0f));
+
+
 	m_QuadVbo = VertexBuffer(squarePrimitive);
 	m_QuadIbo = IndexBuffer(squarePrimitive);
 	m_QuadVao.RecordVBOLayout(m_QuadVbo, { 3, 2 });
@@ -30,12 +33,17 @@ RenderLayer3D::RenderLayer3D(std::shared_ptr<SceneData3D> sceneData) : m_SceneDa
 	m_ResolveFbo.AddAttachment(AttachmentTarget::Color, AttachmentStorage::Texture);
 
 	m_MatricesUbo = UniformBuffer(2 * sizeof(glm::mat4));
-	m_MatricesUbo.BindToPoint(MatricesBindingPoint);
-
-	// looking at the centre of the default 1 m domain
 	m_Camera = Camera(glm::vec3(2.2f, 1.6f, 2.2f), glm::vec3(0.0f, 1.0f, 0.0f), -135.0f, -24.6f);
-	m_MatricesUbo.SetData(glm::value_ptr(m_Camera.GetViewMatrix()), sizeof(glm::mat4), 0);
-	m_MatricesUbo.SetData(glm::value_ptr(m_Camera.GetPerspectiveMatrix()), sizeof(glm::mat4), sizeof(glm::mat4));
+	m_MatricesUbo.BindToPoint(MatricesBindingPoint);
+	m_MatricesUbo.SetData(m_Camera.GetViewMatrix(), 0);
+	m_MatricesUbo.SetData(m_Camera.GetPerspectiveMatrix(), sizeof(glm::mat4));
+
+	m_LightsUbo = UniformBuffer(sizeof(DirectionalLightGPU));
+	m_LightsUbo.BindToPoint(LightsBindingPoint);
+	m_LightsUbo.SetData(m_DirectionalLight.ToGPUParameters(), 0);
+
+
+
 }
 
 RenderLayer3D::~RenderLayer3D()
@@ -155,6 +163,7 @@ void RenderLayer3D::BindGPUBuffers()
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBOBinding::Statistics, ids.StatisticsID);
 
 	m_MatricesUbo.BindToPoint(MatricesBindingPoint);
+	m_LightsUbo.BindToPoint(LightsBindingPoint);
 }
 
 ShaderProgram& RenderLayer3D::selectFluidParticleShader()
