@@ -1,8 +1,9 @@
+
 # (In-Progress) Fluid Simulation SPH
 
 A real-time fluid simulation using **Smoothed Particle Hydrodynamics (SPH)**, written in C++ and OpenGL.
 
-<img width="1918" height="1030" alt="image" src="https://github.com/user-attachments/assets/809382ec-0294-4de4-9d40-69c6e771cf6c" />
+<img width="800" height="450" alt="gif" src="https://github.com/user-attachments/assets/cfdf7947-b344-4555-8c11-970c492b2f81" />
 
 > **Status:** in development.
 
