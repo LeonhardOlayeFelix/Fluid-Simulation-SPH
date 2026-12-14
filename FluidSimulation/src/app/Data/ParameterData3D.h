@@ -25,11 +25,11 @@ struct FluidParameters3D {
 
 	float RestDensity = 1000.0f;                                                           
 	float ParticleSpacing = 0.027f;                                                        
-	float SmoothingRadius = 2.5f * ParticleSpacing;                                        
+	float SmoothingRadius = 2.0f * ParticleSpacing;                                        
 	float ParticleMass = RestDensity * ParticleSpacing * ParticleSpacing * ParticleSpacing;
 	float SurfaceTensionThreshold = 0.75f / SmoothingRadius;                               
 
-	float Stiffness = 9.3f;             
+	float Stiffness = 250.0f;             
 	float Viscosity = 2.7f;            
 	float Gamma1 = 0;
 	float Gamma2 = 0;

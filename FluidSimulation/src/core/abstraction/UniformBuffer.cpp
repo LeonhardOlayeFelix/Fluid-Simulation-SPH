@@ -3,7 +3,7 @@
 UniformBuffer::UniformBuffer(size_t size) : m_Size(size)
 {
 	glCreateBuffers(1, &m_RendererID);
-	glNamedBufferData(m_RendererID, size, NULL, GL_STATIC_DRAW);
+	glNamedBufferData(m_RendererID, size, NULL, GL_DYNAMIC_DRAW);
 }
 
 UniformBuffer::~UniformBuffer()
