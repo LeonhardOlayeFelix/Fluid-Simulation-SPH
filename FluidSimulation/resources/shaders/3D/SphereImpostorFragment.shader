@@ -23,7 +23,7 @@ void main()
 	gl_FragDepth = (clip.z / clip.w) * 0.5 + 0.5;
 
 	// blinn-phong with a light fixed relative to the camera
-	vec3 lightDirection = normalize(mat3(u_View) * -u_DirLight1.Direction);
+	vec3 lightDirection = normalize(vec3(0.3, 0.6, 0.75));
 	vec3 viewDirection = vec3(0.0, 0.0, 1.0);
 	vec3 halfway = normalize(lightDirection + viewDirection);
 
@@ -32,5 +32,5 @@ void main()
 
 	vec3 color = particleColor(v_InstanceID);
 
-	FragColor = vec4(color * (u_DirLight1.Ambient + u_DirLight1.Diffuse * diffuse) + u_DirLight1.Specular * specular, 1.0);
+	FragColor = vec4(color * (0.25 + 0.75 * diffuse) + 0.25 * specular, 1.0);
 }

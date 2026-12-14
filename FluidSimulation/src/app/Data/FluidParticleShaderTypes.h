@@ -5,4 +5,5 @@ enum class FluidParticleShaderTypes {
 	SpecimenShader,
 	VelocityShader,
 	SurfaceTensionShader,
+	DensityShader,
 };

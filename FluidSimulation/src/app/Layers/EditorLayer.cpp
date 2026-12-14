@@ -183,7 +183,7 @@ void EditorLayer::DrawVisualisationControlPanel3D()
             ImGui::DragFloat("Boundary Particle Radius", &PhysicsSolver3D::BoundaryParticleRadius, 0.0005f, 0.001f, 0.1f, "%.4f");
 
         ImGui::SeparatorText("Shading");
-        static const char* particleShaderNames[] = { "Plain Shader", "Specimen Shader", "Velocity Shader", "Surface Tension Shader" };
+        static const char* particleShaderNames[] = { "Plain Shader", "Specimen Shader", "Velocity Shader", "Surface Tension Shader", "Density Shader"};
 
         ImGui::PushItemWidth(200);
         int shaderIndex = (int)m_SceneData3D->FluidParticleShader;
@@ -225,6 +225,12 @@ void EditorLayer::DrawVisualisationControlPanel3D()
             ImGui::PushItemWidth(200);
             ImGui::ColorEdit3("Fluid Particle Color", glm::value_ptr(m_SceneData3D->PlainParticleColor), ImGuiColorEditFlags_PickerHueWheel);
             ImGui::ColorEdit3("Surface Particle Color", glm::value_ptr(m_SceneData3D->SurfaceParticleColor), ImGuiColorEditFlags_PickerHueWheel);
+            ImGui::PopItemWidth();
+        }
+        if (shaderIndex == (int)FluidParticleShaderTypes::DensityShader) {
+            ImGui::PushItemWidth(200);
+            ImGui::ColorEdit3("Fluid Particle Color", glm::value_ptr(m_SceneData3D->PlainParticleColor), ImGuiColorEditFlags_PickerHueWheel);
+            ImGui::DragFloat("Max Density Deviation (%)", &m_SceneData3D->MaxDensityDeviation, 0.01f, 0.1f, 1.0f, "%.2f");
             ImGui::PopItemWidth();
         }
     }

@@ -25,7 +25,7 @@ public:
 	inline static float FluidParticleRadius = 0.01f;
 	inline static float BoundaryParticleRadius = 0.01f;
 	inline static constexpr float PI = 3.141592f;
-	inline static unsigned int WorkGroupSize = 64;
+	inline static constexpr unsigned int WorkGroupSize = 64;
 
 private:
 	ShaderStorageBuffer m_PositionsSSBO;
@@ -46,6 +46,12 @@ private:
 	ShaderStorageBuffer m_BoundaryCellStartsSSBO;
 	ShaderStorageBuffer m_BoundaryPositionsSSBO;
 	ShaderStorageBuffer m_StatisticsSSBO;
+
+	ShaderStorageBuffer m_FluidCellCountsSSBO;
+	ShaderStorageBuffer m_FluidCellKeysSSBO;
+	ShaderStorageBuffer m_FluidCellSlotsSSBO;
+
+
 	ShaderProgram m_PredictedPropertiesComputeShader;
 	ShaderProgram m_SpatialHashFluidEntriesComputeShader;
 	ShaderProgram m_SpatialHashFluidSortComputeShader;
@@ -58,6 +64,9 @@ private:
 	ShaderProgram m_ViscosityComputeShader;
 	ShaderProgram m_SurfaceTensionComputeShader;
 	ShaderProgram m_IntegrationComputeShader;
+
+	ShaderProgram m_SpatialHashFluidCountsComputeShader;
+
 
 	UniformBuffer m_FluidParametersUBO;
 

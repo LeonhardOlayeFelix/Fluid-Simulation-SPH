@@ -20,6 +20,7 @@ RenderLayer3D::RenderLayer3D(std::shared_ptr<SceneData3D> sceneData) : m_SceneDa
 	m_SpecimenParticleShader = ShaderProgram("resources/shaders/3D/SpecimenParticleShader.shader");
 	m_VelocityParticleShader = ShaderProgram("resources/shaders/3D/VelocityParticleShader.shader");
 	m_SurfaceParticleShader = ShaderProgram("resources/shaders/3D/SurfaceTensionParticleShader.shader");
+	m_DensityParticleShader = ShaderProgram("resources/shaders/3D/DensityParticleShader.shader");
 	m_BoundaryParticleShader = ShaderProgram("resources/shaders/3D/BoundaryParticleShader.shader");
 	m_BoundingBoxOutlineShader = ShaderProgram("resources/shaders/3D/BoundingBoxOutlineShader.shader");
 
@@ -176,6 +177,8 @@ ShaderProgram& RenderLayer3D::selectFluidParticleShader()
 		return m_VelocityParticleShader;
 	if (m_SceneData->FluidParticleShader == FluidParticleShaderTypes::SurfaceTensionShader)
 		return m_SurfaceParticleShader;
+	if (m_SceneData->FluidParticleShader == FluidParticleShaderTypes::DensityShader)
+		return m_DensityParticleShader;
 
 	return m_PlainParticleShader;
 }
@@ -210,6 +213,10 @@ void RenderLayer3D::setFluidParticleShaderUniforms(ShaderProgram& shader)
 		shader.SetUniform3f("u_ParticleColor", m_SceneData->PlainParticleColor);
 		shader.SetUniform3f("u_SurfaceParticleColor", m_SceneData->SurfaceParticleColor);
 		shader.SetUniform1f("u_SurfaceTensionThreshold", fluidParameters.SurfaceTensionThreshold);
+	}
+	if (m_SceneData->FluidParticleShader == FluidParticleShaderTypes::DensityShader) {
+		shader.SetUniform3f("u_ParticleColor", m_SceneData->PlainParticleColor);
+		shader.SetUniform1f("u_MaxDensityDeviation", m_SceneData->MaxDensityDeviation);
 	}
 
 	shader.SetUniform1f("u_BallRadius", PhysicsSolver3D::FluidParticleRadius);

@@ -19,7 +19,10 @@ enum SSBOBinding : unsigned int {
 	FluidCellEntries = 14,
 	FluidCellStarts = 15,
 	BoundaryCellEntries = 16,
-	BoundaryCellStarts = 17
+	BoundaryCellStarts = 17,
+	FluidCellCounts = 18,
+	FluidCellKeys = 19,
+	FluidCellSlots = 20,
 };
 
 struct GPUSSBOIDs {
@@ -41,4 +44,8 @@ struct GPUSSBOIDs {
 	unsigned int FluidCellStartsID{};
 	unsigned int BoundaryCellEntriesID{};
 	unsigned int BoundaryCellStartsID{};
+
+	unsigned int FluidCellCountsID{};
+	unsigned int FluidCellKeysID{};
+	unsigned int FluidCellSlotsID{};
 };

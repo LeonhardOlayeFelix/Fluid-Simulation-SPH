@@ -26,6 +26,7 @@ struct SceneData3D {
 	unsigned int FramebufferTextureId{};
 
 	float VMax = 3.0f;
+	float MaxDensityDeviation = 0.5f;
 
 	FluidParticleShaderTypes FluidParticleShader = FluidParticleShaderTypes::VelocityShader;
 	glm::vec3 PlainParticleColor{ 0.05, 0.20, 0.55 };

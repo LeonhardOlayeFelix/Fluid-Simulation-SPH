@@ -59,6 +59,7 @@ private:
 	ShaderProgram m_SpecimenParticleShader;
 	ShaderProgram m_VelocityParticleShader;
 	ShaderProgram m_SurfaceParticleShader;
+	ShaderProgram m_DensityParticleShader;
 	ShaderProgram m_BoundaryParticleShader;
 
 	ShaderProgram m_BoundingBoxOutlineShader;
