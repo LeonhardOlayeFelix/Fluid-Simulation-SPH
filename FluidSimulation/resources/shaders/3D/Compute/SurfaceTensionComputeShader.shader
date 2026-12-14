@@ -19,13 +19,17 @@ layout(std430, binding = 10) readonly buffer DensitiesBuffer
 {
 	float densities[];
 };
-layout(std430, binding = 14) readonly buffer FluidCellEntriesBuffer
+layout(std430, binding = 21) buffer FluidCellStart
 {
-	uvec2 fluidCellEntries[];
+	uint start[];
 };
-layout(std430, binding = 15) readonly buffer FluidCellStartsBuffer
+layout(std430, binding = 18) buffer FluidCellCounts
 {
-	uint fluidCellStarts[];
+	uint count[];
+};
+layout(std430, binding = 23) buffer FluidCellSorted
+{
+	uint sorted[];
 };
 
 const float PI = 3.14159265;

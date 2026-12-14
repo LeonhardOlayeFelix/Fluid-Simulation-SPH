@@ -23,21 +23,29 @@ layout(std430, binding = 12) readonly buffer BoundaryPositionsBuffer
 {
 	vec4 boundaryPositions[];
 };
-layout(std430, binding = 14) readonly buffer FluidCellEntriesBuffer
+layout(std430, binding = 24) readonly buffer BoundaryCellCounts
 {
-	uvec2 fluidCellEntries[];
+	uint boundaryCount[];
 };
-layout(std430, binding = 15) readonly buffer FluidCellStartsBuffer
+layout(std430, binding = 27) readonly buffer BoundaryCellStart
 {
-	uint fluidCellStarts[];
+	uint boundaryStart[];
 };
-layout(std430, binding = 16) readonly buffer BoundaryCellEntriesBuffer
+layout(std430, binding = 29) readonly buffer BoundaryCellSorted
 {
-	uvec2 boundaryCellEntries[];
+	uint boundarySorted[];
 };
-layout(std430, binding = 17) readonly buffer BoundaryCellStartsBuffer
+layout(std430, binding = 21) buffer FluidCellStart
 {
-	uint boundaryCellStarts[];
+	uint start[];
+};
+layout(std430, binding = 18) buffer FluidCellCounts
+{
+	uint count[];
+};
+layout(std430, binding = 23) buffer FluidCellSorted
+{
+	uint sorted[];
 };
 
 const float PI = 3.14159265;

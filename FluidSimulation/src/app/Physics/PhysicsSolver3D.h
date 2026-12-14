@@ -40,25 +40,25 @@ private:
 	ShaderStorageBuffer m_ResultantForceDensitiesSSBO;
 	ShaderStorageBuffer m_DensitiesSSBO;
 	ShaderStorageBuffer m_PressuresSSBO;
-	ShaderStorageBuffer m_FluidCellEntriesSSBO;
-	ShaderStorageBuffer m_FluidCellStartsSSBO;
-	ShaderStorageBuffer m_BoundaryCellEntriesSSBO;
-	ShaderStorageBuffer m_BoundaryCellStartsSSBO;
 	ShaderStorageBuffer m_BoundaryPositionsSSBO;
 	ShaderStorageBuffer m_StatisticsSSBO;
 
 	ShaderStorageBuffer m_FluidCellCountsSSBO;
 	ShaderStorageBuffer m_FluidCellKeysSSBO;
 	ShaderStorageBuffer m_FluidCellSlotsSSBO;
+	ShaderStorageBuffer m_FluidCellStartSSBO;
+	ShaderStorageBuffer m_FluidCellBlockSumsSSBO;
+	ShaderStorageBuffer m_FluidCellSortedSSBO;
+	ShaderStorageBuffer m_BoundaryCellCountsSSBO;
+	ShaderStorageBuffer m_BoundaryCellKeysSSBO;
+	ShaderStorageBuffer m_BoundaryCellSlotsSSBO;
+	ShaderStorageBuffer m_BoundaryCellStartSSBO;
+	ShaderStorageBuffer m_BoundaryCellBlockSumsSSBO;
+	ShaderStorageBuffer m_BoundaryCellSortedSSBO;
+
 
 
 	ShaderProgram m_PredictedPropertiesComputeShader;
-	ShaderProgram m_SpatialHashFluidEntriesComputeShader;
-	ShaderProgram m_SpatialHashFluidSortComputeShader;
-	ShaderProgram m_SpatialHashFluidStartsComputeShader;
-	ShaderProgram m_SpatialHashBoundaryEntriesComputeShader;
-	ShaderProgram m_SpatialHashBoundarySortComputeShader;
-	ShaderProgram m_SpatialHashBoundaryStartsComputeShader;
 	ShaderProgram m_DensityAndPressureComputeShader;
 	ShaderProgram m_PressureForceComputeShader;
 	ShaderProgram m_ViscosityComputeShader;
@@ -66,7 +66,16 @@ private:
 	ShaderProgram m_IntegrationComputeShader;
 
 	ShaderProgram m_SpatialHashFluidCountsComputeShader;
+	ShaderProgram m_SpatialHashFluidBlockScanComputeShader;
+	ShaderProgram m_SpatialHashFluidBlockSumsScanComputeShader;
+	ShaderProgram m_SpatialHashFluidOffsetsComputeShader;
+	ShaderProgram m_SpatialHashFluidScatterComputeShader;
 
+	ShaderProgram m_SpatialHashBoundaryCountsComputeShader;
+	ShaderProgram m_SpatialHashBoundaryBlockScanComputeShader;
+	ShaderProgram m_SpatialHashBoundaryBlockSumsScanComputeShader;
+	ShaderProgram m_SpatialHashBoundaryOffsetsComputeShader;
+	ShaderProgram m_SpatialHashBoundaryScatterComputeShader;
 
 	UniformBuffer m_FluidParametersUBO;
 
@@ -91,7 +100,6 @@ private:
 	GammaTemplate3D generateGammaCorrectionTemplate();
 	void updateGamma1(const GammaTemplate3D& templ);
 	void updateGamma2(const GammaTemplate3D& templ);
-	unsigned int getNextPowerOfTwo(size_t num);
 	static float poly6Kernel(float r2, float h2, float coeff);
 	static glm::vec3 spikyKernelGradient(glm::vec3 r, float r2, float h, float h2, float coeff);
 

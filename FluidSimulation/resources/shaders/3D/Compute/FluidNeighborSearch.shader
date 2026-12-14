@@ -34,14 +34,12 @@ void forEachFluidNeighbour(uint i)
 
 				searchedKeys[searchedKeyCount++] = cellKey;
 
-				uint startParticleIndex = fluidCellStarts[cellKey];
-				if (startParticleIndex == 0xFFFFFFFFu) continue; // empty cell
+				uint cellStart = start[cellKey];
+				uint cellCount = count[cellKey];
 
-				for (uint lookUpIndex = startParticleIndex; lookUpIndex < n; lookUpIndex++)
+				for (uint k = cellStart; k < cellStart + cellCount; k++)
 				{
-					if (fluidCellEntries[lookUpIndex].x != cellKey) break;
-
-					uint j = fluidCellEntries[lookUpIndex].y;
+					uint j = sorted[k];
 
 					vec3 r = p - predictedPositions[j].xyz;
 

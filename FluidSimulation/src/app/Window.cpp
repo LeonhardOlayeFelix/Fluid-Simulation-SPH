@@ -1,5 +1,6 @@
 #include "Window.h"
 #include "../core/Log.h"
+#include <iostream>
 
 Window::Window(WindowSpec winSpec) : m_WinSpec(winSpec)
 {
@@ -30,6 +31,10 @@ void Window::Create()
         SPHCRITICAL("Failed to initialise GLAD");;
         return;
     }
+
+    //glEnable(GL_DEBUG_OUTPUT);
+    //glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+    //glDebugMessageCallback(OpenGLDebugCallback, nullptr);
 }
 
 void Window::Destroy()
@@ -53,4 +58,14 @@ void Window::Update()
 GLFWwindow* Window::Handle()
 {
     return m_Handle;
+}
+
+void APIENTRY Window::OpenGLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam)
+{
+    if (severity == GL_DEBUG_SEVERITY_NOTIFICATION) return;
+
+    std::cout << "[GL] " << message << "\n";
+
+    if (severity == GL_DEBUG_SEVERITY_HIGH)
+        __debugbreak();
 }

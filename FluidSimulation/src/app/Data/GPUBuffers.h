@@ -1,5 +1,4 @@
 #pragma once
-#pragma once
 
 enum SSBOBinding : unsigned int {
 	Positions = 0,
@@ -16,13 +15,18 @@ enum SSBOBinding : unsigned int {
 	Pressures = 11,
 	BoundaryPositions = 12,
 	Statistics = 13,
-	FluidCellEntries = 14,
-	FluidCellStarts = 15,
-	BoundaryCellEntries = 16,
-	BoundaryCellStarts = 17,
 	FluidCellCounts = 18,
 	FluidCellKeys = 19,
 	FluidCellSlots = 20,
+	FluidCellStart = 21,
+	FluidCellBlockSums = 22,
+	FluidCellSorted = 23,
+	BoundaryCellCounts = 24,
+	BoundaryCellKeys = 25,
+	BoundaryCellSlots = 26,
+	BoundaryCellStart = 27,
+	BoundaryCellBlockSums = 28,
+	BoundaryCellSorted = 29,
 };
 
 struct GPUSSBOIDs {
@@ -40,12 +44,11 @@ struct GPUSSBOIDs {
 	unsigned int PressuresID{};
 	unsigned int BoundaryPositionsID{};
 	unsigned int StatisticsID{};
-	unsigned int FluidCellEntriesID{};
-	unsigned int FluidCellStartsID{};
-	unsigned int BoundaryCellEntriesID{};
-	unsigned int BoundaryCellStartsID{};
 
 	unsigned int FluidCellCountsID{};
 	unsigned int FluidCellKeysID{};
 	unsigned int FluidCellSlotsID{};
+	unsigned int FluidCellStartID{};
+	unsigned int FluidCellBlockSumsID{};
+	unsigned int FluidCellSortedID{};
 };

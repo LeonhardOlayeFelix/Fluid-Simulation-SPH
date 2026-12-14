@@ -36,19 +36,17 @@ void forEachBoundaryNeighbour(uint i)
 
 				searchedKeys[searchedKeyCount++] = cellKey;
 
-				uint startParticleIndex = boundaryCellStarts[cellKey];
-				if (startParticleIndex == 0xFFFFFFFFu) continue; // empty cell
+				uint cellStart = boundaryStart[cellKey];
+				uint cellCount = boundaryCount[cellKey];
 
-				for (uint lookUpIndex = startParticleIndex; lookUpIndex < n; lookUpIndex++)
+				for (uint k = cellStart; k < cellStart + cellCount; k++)
 				{
-					if (boundaryCellEntries[lookUpIndex].x != cellKey) break;
+					uint b = boundarySorted[k];
 
-					uint j = boundaryCellEntries[lookUpIndex].y;
-
-					vec3 r = p - boundaryPositions[j].xyz;
+					vec3 r = p - boundaryPositions[b].xyz;
 
 					if (dot(r, r) < h2)
-						processBoundaryNeighbour(i, j);
+						processBoundaryNeighbour(i, b);
 				}
 			}
 		}
