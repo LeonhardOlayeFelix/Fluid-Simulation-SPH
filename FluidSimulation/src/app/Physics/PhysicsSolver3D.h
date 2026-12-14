@@ -84,6 +84,7 @@ public:
 
 	void Update(double timeStep);
 	void UpdateGPU(double timeStep);
+	void BeginFrame(double timeStep);
 
 private:
 	std::shared_ptr<PhysicsData3D> m_PhysicsData;

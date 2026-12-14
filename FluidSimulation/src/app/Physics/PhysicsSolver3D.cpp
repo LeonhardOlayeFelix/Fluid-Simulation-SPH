@@ -31,12 +31,9 @@ PhysicsSolver3D::PhysicsSolver3D(std::shared_ptr<PhysicsData3D> physicsState) : 
 	m_SurfaceTensionComputeShader = ShaderProgram("resources/shaders/3D/Compute/SurfaceTensionComputeShader.shader");
 	m_IntegrationComputeShader = ShaderProgram("resources/shaders/3D/Compute/IntegrationComputeShader.shader");
 
-
-
 	m_FluidParametersUBO = UniformBuffer(sizeof(FluidParameters3DGPU));
 	m_FluidParametersUBO.BindToPoint(1);
 
-	//set initial state
 	organiseFluidParticles();
 	organiseBoundaryParticles();
 	updateGammaCorrectionCoefficients();
@@ -48,18 +45,6 @@ PhysicsSolver3D::PhysicsSolver3D(std::shared_ptr<PhysicsData3D> physicsState) : 
 
 void PhysicsSolver3D::Update(double timeStep)
 {
-	if (m_PhysicsData->ReinitGPUBuffers)
-	{
-		InitialiseFluidGPUBuffers();
-		m_PhysicsData->ReinitGPUBuffers = false;
-	}
-
-	if (m_PhysicsData->BoundaryParameters.Stale)
-	{
-		InitialiseBoundaryGPUBuffers();
-		updateGammaCorrectionCoefficients();
-	}
-
 	bool running = m_PhysicsData->FluidParameters.SimulationRunning && m_PhysicsData->FluidData.size() > 0;
 
 	if (running)
@@ -71,33 +56,16 @@ void PhysicsSolver3D::Update(double timeStep)
 
 void PhysicsSolver3D::UpdateGPU(double timeStep)
 {
-	uint32_t zero = 0;
-	m_StatisticsSSBO.UpdateSubData(0, &zero, sizeof(uint32_t));
-
-	// the boundary is static, so its grid only needs rebuilding when it changes
 	bool rebuildBoundaryGrid = m_PhysicsData->BoundaryParameters.Stale;
 
 	unsigned int fluidParticleCount = (unsigned int)m_PhysicsData->FluidData.size();
-	unsigned int fluidGroupCount = (fluidParticleCount + WorkGroupSize - 1) / WorkGroupSize; //ceiling function using only integer arithmetic.
+	unsigned int fluidGroupCount = (unsigned int)std::ceil(fluidParticleCount / (double)WorkGroupSize);
 
 	unsigned int boundaryParticleCount = (unsigned int)m_PhysicsData->BoundaryData.size();
-	unsigned int boundaryGroupCount = (boundaryParticleCount + WorkGroupSize - 1) / WorkGroupSize; //ceiling function using only integer arithmetic.
+	unsigned int boundaryGroupCount = (unsigned int)std::ceil(boundaryParticleCount / (double)WorkGroupSize);
 	
-
-	BindGPUBuffers();
-
-	FluidParameters3DGPU gpuParameters = ToGPU(m_PhysicsData->FluidParameters);
-	gpuParameters.TimeStep = (float)timeStep;
-	gpuParameters.FluidParticleCount = (int)fluidParticleCount;
-	gpuParameters.BoundaryParticleCount = (int)boundaryParticleCount;
-	gpuParameters.Gravity = m_PhysicsData->FluidParameters.InfluencedByGravity ? Gravity : 0.0f;
-
-	m_FluidParametersUBO.SetData(&gpuParameters, sizeof(FluidParameters3DGPU), 0);
-	m_FluidParametersUBO.BindToPoint(1);
-
 	m_PredictedPropertiesComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
-
 
 	m_FluidCellCountsSSBO.ClearData(nullptr);
 	m_SpatialHashFluidCountsComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
@@ -142,13 +110,41 @@ void PhysicsSolver3D::UpdateGPU(double timeStep)
 	m_SurfaceTensionComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
-	const BoundingBox3D& bounds = m_PhysicsData->BoundaryParameters.ParticleDomain;
+	m_IntegrationComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
+	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+}
 
+void PhysicsSolver3D::BeginFrame(double timeStep)
+{
+	if (m_PhysicsData->ReinitGPUBuffers)
+	{
+		InitialiseFluidGPUBuffers();
+		m_PhysicsData->ReinitGPUBuffers = false;
+	}
+
+	if (m_PhysicsData->BoundaryParameters.Stale)
+	{
+		InitialiseBoundaryGPUBuffers();
+		updateGammaCorrectionCoefficients();
+	}
+
+	BindGPUBuffers();
+
+	FluidParameters3DGPU gpuParameters = ToGPU(m_PhysicsData->FluidParameters);
+	gpuParameters.TimeStep = (float)timeStep;
+	gpuParameters.FluidParticleCount = (int)m_PhysicsData->FluidData.size();
+	gpuParameters.BoundaryParticleCount = (int)m_PhysicsData->BoundaryData.size();
+	gpuParameters.Gravity = m_PhysicsData->FluidParameters.InfluencedByGravity ? Gravity : 0.0f;
+
+	m_FluidParametersUBO.SetData(&gpuParameters, sizeof(FluidParameters3DGPU), 0);
+	m_FluidParametersUBO.BindToPoint(1);
+
+	m_StatisticsSSBO.ClearData(nullptr);
+
+	const BoundingBox3D& bounds = m_PhysicsData->BoundaryParameters.ParticleDomain;
 	m_IntegrationComputeShader.SetUniform3f("u_DomainMin", bounds.min());
 	m_IntegrationComputeShader.SetUniform3f("u_DomainMax", bounds.max());
 	m_IntegrationComputeShader.SetUniform1f("u_CollisionDampingFactor", CollisionDampingFactor);
-	m_IntegrationComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
-	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 }
 
 void PhysicsSolver3D::InitialiseFluidGPUBuffers()

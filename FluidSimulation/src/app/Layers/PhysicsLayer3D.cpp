@@ -16,13 +16,22 @@ PhysicsLayer3D::~PhysicsLayer3D()
 
 void PhysicsLayer3D::OnUpdate(double deltaTime)
 {
+	constexpr int MaxStepsPerFrame = 10;
+
 	m_TimeAccumulator += deltaTime;
 
-	while (m_TimeAccumulator >= m_FixedTimeStep)
+	m_Solver->BeginFrame(m_FixedTimeStep);
+
+	int steps = 0;
+	while (m_TimeAccumulator >= m_FixedTimeStep && steps < MaxStepsPerFrame)
 	{
 		m_Solver->Update(m_FixedTimeStep);
 		m_TimeAccumulator -= m_FixedTimeStep;
+		steps++;
 	}
+
+	if (steps == MaxStepsPerFrame)
+		m_TimeAccumulator = 0.0;
 }
 
 std::shared_ptr<PhysicsData3D> PhysicsLayer3D::GetPhysicsState() const
