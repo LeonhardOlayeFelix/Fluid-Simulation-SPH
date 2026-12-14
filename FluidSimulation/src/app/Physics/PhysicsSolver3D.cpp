@@ -26,9 +26,7 @@ PhysicsSolver3D::PhysicsSolver3D(std::shared_ptr<PhysicsData3D> physicsState) : 
 	m_SpatialHashBoundaryScatterComputeShader = ShaderProgram("resources/shaders/3D/Compute/SpatialHashBoundaryScatterComputeShader.shader");
 
 	m_DensityAndPressureComputeShader = ShaderProgram("resources/shaders/3D/Compute/DensityAndPressureComputeShader.shader");
-	m_PressureForceComputeShader = ShaderProgram("resources/shaders/3D/Compute/PressureForceComputeShader.shader");
-	m_ViscosityComputeShader = ShaderProgram("resources/shaders/3D/Compute/ViscosityComputeShader.shader");
-	m_SurfaceTensionComputeShader = ShaderProgram("resources/shaders/3D/Compute/SurfaceTensionComputeShader.shader");
+	m_ForcesComputeShader = ShaderProgram("resources/shaders/3D/Compute/ForcesComputeShader.shader");
 	m_IntegrationComputeShader = ShaderProgram("resources/shaders/3D/Compute/IntegrationComputeShader.shader");
 
 	m_FluidParametersUBO = UniformBuffer(sizeof(FluidParameters3DGPU));
@@ -63,7 +61,7 @@ void PhysicsSolver3D::UpdateGPU(double timeStep)
 
 	unsigned int boundaryParticleCount = (unsigned int)m_PhysicsData->BoundaryData.size();
 	unsigned int boundaryGroupCount = (unsigned int)std::ceil(boundaryParticleCount / (double)WorkGroupSize);
-	
+
 	m_PredictedPropertiesComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
@@ -105,9 +103,7 @@ void PhysicsSolver3D::UpdateGPU(double timeStep)
 	m_DensityAndPressureComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
-	m_PressureForceComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
-	m_ViscosityComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
-	m_SurfaceTensionComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
+	m_ForcesComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
 	m_IntegrationComputeShader.DispatchCompute(fluidGroupCount, 1, 1);
@@ -248,7 +244,7 @@ void PhysicsSolver3D::BindGPUBuffers()
 	m_PressuresSSBO.BindBase(SSBOBinding::Pressures);
 	m_BoundaryPositionsSSBO.BindBase(SSBOBinding::BoundaryPositions);
 	m_StatisticsSSBO.BindBase(SSBOBinding::Statistics);
-	
+
 	m_FluidCellCountsSSBO.BindBase(SSBOBinding::FluidCellCounts);
 	m_FluidCellKeysSSBO.BindBase(SSBOBinding::FluidCellKeys);
 	m_FluidCellSlotsSSBO.BindBase(SSBOBinding::FluidCellSlots);

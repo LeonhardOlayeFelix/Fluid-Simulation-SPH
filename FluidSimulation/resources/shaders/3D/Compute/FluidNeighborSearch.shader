@@ -6,12 +6,7 @@ void forEachFluidNeighbour(uint i)
 
 	vec3 p = predictedPositions[i].xyz;
 
-	int cellX = int(floor(p.x / h));
-	int cellY = int(floor(p.y / h));
-	int cellZ = int(floor(p.z / h));
-
-	uint searchedKeys[27];
-	int searchedKeyCount = 0;
+	ivec3 cell = ivec3(floor(p / h));
 
 	for (int xOffset = -1; xOffset <= 1; xOffset++)
 	{
@@ -19,29 +14,21 @@ void forEachFluidNeighbour(uint i)
 		{
 			for (int zOffset = -1; zOffset <= 1; zOffset++)
 			{
-				uint cellKey = hashCell(cellX + xOffset, cellY + yOffset, cellZ + zOffset, n);
-
-				bool alreadySearched = false;
-				for (int k = 0; k < searchedKeyCount; k++)
-				{
-					if (searchedKeys[k] == cellKey)
-					{
-						alreadySearched = true;
-						break;
-					}
-				}
-				if (alreadySearched) continue;
-
-				searchedKeys[searchedKeyCount++] = cellKey;
+				ivec3 neighbourCell = cell + ivec3(xOffset, yOffset, zOffset);
+				uint cellKey = hashCell(neighbourCell.x, neighbourCell.y, neighbourCell.z, n);
 
 				uint cellStart = start[cellKey];
-				uint cellCount = count[cellKey];
+				uint cellEnd = cellStart + count[cellKey];
 
-				for (uint k = cellStart; k < cellStart + cellCount; k++)
+				for (uint k = cellStart; k < cellEnd; k++)
 				{
 					uint j = sorted[k];
 
-					vec3 r = p - predictedPositions[j].xyz;
+					vec3 q = predictedPositions[j].xyz;
+
+					if (ivec3(floor(q / h)) != neighbourCell) continue;
+
+					vec3 r = p - q;
 
 					if (dot(r, r) < h2)
 						processFluidNeighbour(i, j);

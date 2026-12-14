@@ -8,12 +8,7 @@ void forEachBoundaryNeighbour(uint i)
 
 	vec3 p = predictedPositions[i].xyz;
 
-	int cellX = int(floor(p.x / h));
-	int cellY = int(floor(p.y / h));
-	int cellZ = int(floor(p.z / h));
-
-	uint searchedKeys[27];
-	int searchedKeyCount = 0;
+	ivec3 cell = ivec3(floor(p / h));
 
 	for (int xOffset = -1; xOffset <= 1; xOffset++)
 	{
@@ -21,29 +16,21 @@ void forEachBoundaryNeighbour(uint i)
 		{
 			for (int zOffset = -1; zOffset <= 1; zOffset++)
 			{
-				uint cellKey = hashCell(cellX + xOffset, cellY + yOffset, cellZ + zOffset, n);
-
-				bool alreadySearched = false;
-				for (int k = 0; k < searchedKeyCount; k++)
-				{
-					if (searchedKeys[k] == cellKey)
-					{
-						alreadySearched = true;
-						break;
-					}
-				}
-				if (alreadySearched) continue;
-
-				searchedKeys[searchedKeyCount++] = cellKey;
+				ivec3 neighbourCell = cell + ivec3(xOffset, yOffset, zOffset);
+				uint cellKey = hashCell(neighbourCell.x, neighbourCell.y, neighbourCell.z, n);
 
 				uint cellStart = boundaryStart[cellKey];
-				uint cellCount = boundaryCount[cellKey];
+				uint cellEnd = cellStart + boundaryCount[cellKey];
 
-				for (uint k = cellStart; k < cellStart + cellCount; k++)
+				for (uint k = cellStart; k < cellEnd; k++)
 				{
 					uint b = boundarySorted[k];
 
-					vec3 r = p - boundaryPositions[b].xyz;
+					vec3 q = boundaryPositions[b].xyz;
+
+					if (ivec3(floor(q / h)) != neighbourCell) continue;
+
+					vec3 r = p - q;
 
 					if (dot(r, r) < h2)
 						processBoundaryNeighbour(i, b);

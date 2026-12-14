@@ -21,7 +21,7 @@ class PhysicsSolver3D {
 public:
 
 	inline static float Gravity = -9.81f;
-	inline static float CollisionDampingFactor = 0.6f;
+	inline static float CollisionDampingFactor = 0.6;
 	inline static float FluidParticleRadius = 0.01f;
 	inline static float BoundaryParticleRadius = 0.01f;
 	inline static constexpr float PI = 3.141592f;
@@ -60,9 +60,7 @@ private:
 
 	ShaderProgram m_PredictedPropertiesComputeShader;
 	ShaderProgram m_DensityAndPressureComputeShader;
-	ShaderProgram m_PressureForceComputeShader;
-	ShaderProgram m_ViscosityComputeShader;
-	ShaderProgram m_SurfaceTensionComputeShader;
+	ShaderProgram m_ForcesComputeShader;
 	ShaderProgram m_IntegrationComputeShader;
 
 	ShaderProgram m_SpatialHashFluidCountsComputeShader;
